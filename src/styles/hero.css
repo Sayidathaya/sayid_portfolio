@@ -300,6 +300,281 @@
     animation: hover-step 7s steps(2, end) infinite;
   }
 
+  /* ---------- SRA Core — central voxel monument (Phase 03 world) --------- */
+  .hero-core {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-core-rig {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .hero-core-nav {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .hero-core-frame {
+    box-sizing: content-box;
+    position: relative;
+    width: clamp(8rem, 15vw, 12rem);
+    height: clamp(16rem, 30vw, 24rem);
+    border: 3px solid var(--color-paper);
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    clip-path: var(--pixel-cut);
+    box-shadow:
+      8px 8px 0 var(--color-accent-blue),
+      16px 16px 0 var(--color-accent-purple);
+    display: grid;
+    place-items: end start;
+  }
+  .hero-core-tier {
+    position: absolute;
+    background: var(--color-chromatic-black);
+    box-shadow:
+      inset -0.45rem -0.45rem 0 rgb(0 0 0 / 0.5),
+      inset 0.45rem 0.45rem 0 rgb(255 255 255 / 0.14);
+  }
+  .hero-core-tier--base {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  .hero-core-sigil {
+    display: block;
+    width: 42%;
+    aspect-ratio: 1;
+    color: var(--color-paper);
+    opacity: 0.9;
+    filter: drop-shadow(3px 3px 0 rgb(5 5 7 / 0.6));
+  }
+  .hero-core-tier--mid {
+    bottom: 50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 62%;
+    aspect-ratio: 1;
+    background: var(--color-accent-blue);
+  }
+  .hero-core-tier--apex {
+    bottom: 81%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38%;
+    aspect-ratio: 1;
+    background: var(--color-accent-yellow);
+    transition:
+      transform 200ms steps(2, end),
+      filter 200ms steps(2, end);
+  }
+  .hero-core:hover .hero-core-tier--apex {
+    transform: translateX(-50%) translateY(-4px);
+    filter: brightness(1.12);
+  }
+  .hero-core-vein {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2.5%;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      180deg,
+      var(--color-accent-red) 0%,
+      var(--color-accent-purple) 52%,
+      var(--color-accent-yellow) 100%
+    );
+    opacity: 0.55;
+    animation: core-vein-pulse 3.4s steps(2, end) infinite;
+    pointer-events: none;
+  }
+  .hero-core-tag {
+    position: absolute;
+    top: calc(50% + clamp(8rem, 15vw, 12rem) + 1.7rem);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1.6;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .hero-core-satellite {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    animation: float-step 6.5s steps(2, end) infinite;
+  }
+  .hero-core-satellite--a {
+    top: 22%;
+    left: calc(50% + clamp(5.5rem, 10vw, 8rem));
+    animation-delay: -1.8s;
+  }
+  .hero-core-satellite--b {
+    bottom: 20%;
+    left: calc(50% - clamp(6.5rem, 11vw, 9rem));
+    animation-duration: 8s;
+    animation-delay: -4.2s;
+  }
+  .hero-core-satellite i {
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--color-accent-blue);
+    box-shadow:
+      inset -2px -2px 0 rgb(5 5 7 / 0.45),
+      2px 2px 0 rgb(5 5 7 / 0.7);
+  }
+  .hero-core-satellite--a i:nth-child(2) { background: var(--color-accent-yellow); }
+  .hero-core-satellite--a i:nth-child(3) { background: var(--color-accent-red); }
+  .hero-core-satellite--b i:nth-child(1) { background: var(--color-accent-purple); }
+  .hero-core-satellite--b i:nth-child(2) { background: var(--color-accent-blue); }
+  .hero-core-base {
+    position: absolute;
+    top: calc(50% + clamp(8rem, 15vw, 12rem) + 0.7rem);
+    left: 50%;
+    width: clamp(11rem, 21vw, 17rem);
+    height: 0.55rem;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      90deg,
+      var(--color-accent-red) 0 25%,
+      var(--color-accent-yellow) 25% 50%,
+      var(--color-accent-blue) 50% 75%,
+      var(--color-accent-purple) 75% 100%
+    );
+    box-shadow: 0 6px 0 rgb(5 5 7 / 0.55);
+    opacity: 0.75;
+  }
+  .hero-core-annotation {
+    position: absolute;
+    top: 50%;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.24em;
+    line-height: 1;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    opacity: 0.55;
+  }
+  .hero-core-annotation--coord {
+    right: calc(50% + clamp(5rem, 8.5vw, 7rem));
+    transform: translateY(-50%) rotate(180deg);
+  }
+  .hero-core-annotation--zone {
+    left: calc(50% + clamp(5rem, 8.5vw, 7rem));
+    transform: translateY(-50%);
+  }
+
+  /* ---------- SRA Core hotspots (Phase 03 world modules) ------------------- */
+  .hero-core-hotspot {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    pointer-events: auto;
+  }
+  .hero-core-hotspot--identity { top: 7%; right: 6%; }
+  .hero-core-hotspot--career { top: 30%; left: 5%; }
+  .hero-core-hotspot--abilities { top: 52%; right: 8%; }
+  .hero-core-hotspot--archive { bottom: 7%; left: 8%; }
+  .hero-core-hotspot--signal { bottom: 9%; right: 6%; }
+  .hero-core-hotspot-block {
+    position: relative;
+    width: 0.85rem;
+    height: 0.85rem;
+    background: var(--color-accent-blue);
+    box-shadow: 4px 4px 0 rgb(5 5 7 / 0.85);
+    transition:
+      transform 160ms steps(2, end),
+      box-shadow 160ms steps(2, end);
+  }
+  .hero-core-hotspot-block::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: inherit;
+    filter: brightness(1.45);
+  }
+  .hero-core-hotspot-block::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 3px;
+    height: calc(100% + 3px);
+    background: inherit;
+    filter: brightness(0.6);
+  }
+  .hero-core-hotspot[data-core-state="active"] .hero-core-hotspot-block {
+    transform: scale(1.2);
+    box-shadow: 4px 4px 0 var(--color-foreground);
+  }
+  .hero-core-hotspot:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 6px;
+  }
+  .hero-core-hotspot--career .hero-core-hotspot-block { background: var(--color-accent-red); }
+  .hero-core-hotspot--abilities .hero-core-hotspot-block { background: var(--color-accent-purple); }
+  .hero-core-hotspot--archive .hero-core-hotspot-block { background: var(--color-accent-yellow); }
+  .hero-core-hotspot--signal .hero-core-hotspot-block { background: var(--color-accent-blue); }
+  .hero-core-hotspot-ping {
+    position: absolute;
+    inset: -0.45rem;
+    border: 2px solid currentColor;
+    animation: core-hotspot-ping 2.6s steps(2, end) infinite;
+    pointer-events: none;
+  }
+  .hero-core-hotspot--identity .hero-core-hotspot-ping { color: var(--color-accent-blue); }
+  .hero-core-hotspot--career .hero-core-hotspot-ping { color: var(--color-accent-red); }
+  .hero-core-hotspot--abilities .hero-core-hotspot-ping { color: var(--color-accent-purple); }
+  .hero-core-hotspot--archive .hero-core-hotspot-ping { color: var(--color-accent-yellow); }
+  .hero-core-hotspot--signal .hero-core-hotspot-ping { color: var(--color-accent-blue); }
+  .hero-core-hotspot-tag {
+    color: var(--color-foreground);
+    font-family: var(--font-pixel);
+    font-size: 0.46rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(0.3rem);
+    transition:
+      opacity 180ms steps(2, end),
+      transform 180ms steps(2, end);
+  }
+  .hero-core[data-core-state="active"] .hero-core-frame {
+    border-color: var(--color-accent-red);
+    box-shadow:
+      8px 8px 0 var(--color-accent-red),
+      16px 16px 0 var(--color-accent-purple);
+  }
+  .hero-core-hotspot:hover .hero-core-hotspot-tag,
+  .hero-core-hotspot:focus-visible .hero-core-hotspot-tag,
+  .hero-core-hotspot[data-core-state="active"] .hero-core-hotspot-tag {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
   /* ---------- Shell and top chrome -------------------------------------- */
   .hero-shell {
     position: relative;
@@ -1214,6 +1489,25 @@
     border-top-color: var(--color-accent-blue);
     border-bottom-color: var(--color-accent-yellow);
   }
+  :root[data-theme="light"] .hero-core-frame {
+    border-color: var(--color-foreground);
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    box-shadow:
+      8px 8px 0 var(--color-accent-blue),
+      16px 16px 0 color-mix(in srgb, var(--color-accent-purple) 55%, transparent);
+  }
+  :root[data-theme="light"] .hero-core[data-core-state="active"] .hero-core-frame {
+    border-color: var(--color-accent-red);
+    box-shadow:
+      8px 8px 0 var(--color-accent-red),
+      16px 16px 0 color-mix(in srgb, var(--color-accent-purple) 55%, transparent);
+  }
+  :root[data-theme="light"] .hero-core-tag {
+    color: var(--color-muted);
+  }
+  :root[data-theme="light"] .hero-core-hotspot-block {
+    box-shadow: 3px 3px 0 rgb(10 10 13 / 0.35);
+  }
 
   /* ---------- Responsive ------------------------------------------------ */
   @media (max-width: 63.99rem) {
@@ -1233,6 +1527,10 @@
     .hero-airdrone {
       top: 16%;
       right: 9%;
+    }
+    .hero-core-annotation,
+    .hero-core-satellite {
+      display: none;
     }
     .hero-slab--yellow {
       left: 12%;
@@ -1335,6 +1633,20 @@
     }
     .ticker-group {
       padding-inline: 0.9rem;
+    }
+  }
+
+  /* ---------- SRA Core — motion safety (Phase 03 spatial world) ----------- */
+  html[data-motion="calm"] .hero-core-vein,
+  html[data-motion="calm"] .hero-core-satellite,
+  html[data-motion="calm"] .hero-core-hotspot-ping {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) .hero-core-vein,
+    html:not([data-motion="full"]) .hero-core-satellite,
+    html:not([data-motion="full"]) .hero-core-hotspot-ping {
+      animation: none;
     }
   }
 }

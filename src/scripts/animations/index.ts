@@ -9,7 +9,7 @@ import { initSceneDirector } from "./journey/scene-director";
 import { initLanding } from "./landing/landing";
 import { initSectionCinematics } from "./scroll/cinematics";
 import { initDecor } from "./scroll/decor";
-import { initHeroCinematic } from "./scroll/hero";
+import { initHeroCinematic, initHeroCore } from "./scroll/hero";
 import { showAllContent } from "./scroll/sequences";
 import { initScrollSections } from "./scroll/sections";
 
@@ -70,6 +70,7 @@ const start = (): void => {
 
   attempt("decor", initDecor);
   attempt("hero cinematic", initHeroCinematic);
+  attempt("hero core", initHeroCore);
   attempt("identity scanner", initIdentityScanner);
   attempt("scene director", initSceneDirector);
   attempt("audio deck", initAudioDeck);

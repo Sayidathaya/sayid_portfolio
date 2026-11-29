@@ -9,6 +9,7 @@ import PixelArt from "../components/PixelArt.astro";
 import PixelBadge from "../components/PixelBadge.astro";
 import PixelBlade from "../components/PixelBlade.astro";
 import PixelIcon from "../components/PixelIcon.astro";
+import PixelSigil from "../components/PixelSigil.astro";
 import PixelSprite from "../components/PixelSprite.astro";
 import PlayerManifesto from "../components/PlayerManifesto.astro";
 import ProjectMultiverse from "../components/ProjectMultiverse.astro";
@@ -166,6 +167,95 @@ const ticker = [
     </div>
 
     <SceneAtmosphere scene="top" tone="title" variant="hero" />
+
+    <div class="hero-core" data-core>
+      <div class="hero-core-rig">
+        <div class="hero-core-frame">
+          <span class="hero-core-tier hero-core-tier--base" data-core-tier="base" aria-hidden="true">
+            <span class="hero-core-sigil">
+              <PixelSigil seed="SRA-CORE" />
+            </span>
+          </span>
+          <span class="hero-core-tier hero-core-tier--mid" data-core-tier="mid" aria-hidden="true"></span>
+          <span class="hero-core-tier hero-core-tier--apex" data-core-tier="apex" aria-hidden="true"></span>
+          <span class="hero-core-vein" data-core-vein aria-hidden="true"></span>
+        </div>
+        <span class="hero-core-satellite hero-core-satellite--a" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="hero-core-satellite hero-core-satellite--b" aria-hidden="true">
+          <i></i><i></i>
+        </span>
+        <span class="hero-core-base" aria-hidden="true"></span>
+        <span class="hero-core-annotation hero-core-annotation--coord" aria-hidden="true">
+          X 042 / Y 118
+        </span>
+        <span class="hero-core-annotation hero-core-annotation--zone" aria-hidden="true">
+          ZONE // TITLE
+        </span>
+        <p class="hero-core-tag micro" data-core-tag>
+          <span>UNIT-01 // CORE</span>
+        </p>
+      </div>
+
+      <div class="hero-core-nav">
+        <a
+        class="hero-core-hotspot hero-core-hotspot--identity"
+        href="#about"
+        data-core-hotspot="identity"
+        data-core-state="idle"
+        aria-label="SRA core module — identity archive"
+      >
+        <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-block" data-core-block="identity" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-tag">IDENTITY</span>
+      </a>
+      <a
+        class="hero-core-hotspot hero-core-hotspot--career"
+        href="#experience"
+        data-core-hotspot="career"
+        data-core-state="idle"
+        aria-label="SRA core module — career world"
+      >
+        <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-block" data-core-block="career" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-tag">CAREER</span>
+      </a>
+      <a
+        class="hero-core-hotspot hero-core-hotspot--abilities"
+        href="#skills"
+        data-core-hotspot="abilities"
+        data-core-state="idle"
+        aria-label="SRA core module — ability circuit"
+      >
+        <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-block" data-core-block="abilities" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-tag">ABILITIES</span>
+      </a>
+      <a
+        class="hero-core-hotspot hero-core-hotspot--archive"
+        href="#certificates"
+        data-core-hotspot="archive"
+        data-core-state="idle"
+        aria-label="SRA core module — credential vault"
+      >
+        <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-block" data-core-block="archive" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-tag">ARCHIVE</span>
+      </a>
+      <a
+        class="hero-core-hotspot hero-core-hotspot--signal"
+        href="#contact"
+        data-core-hotspot="signal"
+        data-core-state="idle"
+        aria-label="SRA core module — signal portal"
+      >
+        <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-block" data-core-block="signal" aria-hidden="true"></span>
+        <span class="hero-core-hotspot-tag">SIGNAL</span>
+      </a>
+      </div>
+    </div>
 
     <div class="shell hero-shell">
       <div class="hero-chrome">

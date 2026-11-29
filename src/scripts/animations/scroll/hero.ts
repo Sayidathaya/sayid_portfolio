@@ -11,6 +11,7 @@ type Disposer = () => void;
  *
  * Transform ownership is deliberately split by wrapper:
  *   - `.hero-shell`  → camera rotation / scale
+ *   - `.hero-core-rig` / `.hero-core-nav` → central SRA voxel monument depth / scale
  *   - `.hero-world`  → background depth
  *   - `.hero-copy`   → foreground copy depth
  *   - `.hero-visual` → monitor / record depth
@@ -19,6 +20,11 @@ type Disposer = () => void;
  * never the wrappers themselves, so the two systems never write the same
  * transform. The previous implementation parallaxed `.hero-monitor` while the
  * entrance also wrote its `y`, which caused the visible hand-off glitch.
+ *
+ * `.hero-core` itself stays untransformed: it is the state host only. Keeping
+ * it out of the stacking-context business lets `.hero-core-nav` sit above the
+ * hero shell, so module hotspots stay clickable even where the shell box
+ * overlaps them.
  */
 export function initHeroCinematic(): Disposer | null {
   const hero = q<HTMLElement>(".hero");
@@ -29,10 +35,14 @@ export function initHeroCinematic(): Disposer | null {
 
   const world = q<HTMLElement>(".hero-world", hero);
   const shell = q<HTMLElement>(".hero-shell", hero);
+  const coreRig = q<HTMLElement>(".hero-core-rig", hero);
+  const coreNav = q<HTMLElement>(".hero-core-nav", hero);
   const copy = q<HTMLElement>(".hero-copy", hero);
   const visual = q<HTMLElement>(".hero-visual", hero);
   const ticker = q<HTMLElement>(".ticker", hero);
-  const targets = [world, shell, copy, visual, ticker].filter(Boolean) as Element[];
+  const targets = [world, shell, copy, visual, ticker, coreRig, coreNav].filter(
+    Boolean,
+  ) as Element[];
   markMotion(targets);
 
   const clean = (): void => {
@@ -49,7 +59,9 @@ export function initHeroCinematic(): Disposer | null {
          the hero world, copy, monitor and ticker while the reader scrolls.
          Touch devices keep the authored title-screen presentation instead, so
          native touch scrolling never drags or fades the hero copy mid-read. */
-      clearMotionStyles([world, shell, copy, visual, ticker].filter(Boolean) as Element[]);
+      clearMotionStyles(
+        [world, shell, copy, visual, ticker, coreRig, coreNav].filter(Boolean) as Element[],
+      );
       return;
     }
 
@@ -59,6 +71,8 @@ export function initHeroCinematic(): Disposer | null {
         worldScale: number;
         shellRotate: number;
         shellScale: number;
+        coreY: number;
+        coreScale: number;
         copyY: number;
         copyAlpha: number;
         visualY: number;
@@ -80,6 +94,21 @@ export function initHeroCinematic(): Disposer | null {
             {
               yPercent: distance.worldY,
               scale: distance.worldScale,
+              duration: 1,
+              ease: "none",
+            },
+            0,
+          );
+        }
+
+        for (const target of [coreRig, coreNav]) {
+          if (!target) continue;
+          timeline.fromTo(
+            target,
+            { yPercent: 0, scale: 1 },
+            {
+              yPercent: distance.coreY,
+              scale: distance.coreScale,
               duration: 1,
               ease: "none",
             },
@@ -154,6 +183,8 @@ export function initHeroCinematic(): Disposer | null {
           worldScale: 1.04,
           shellRotate: 0.6,
           shellScale: 0.982,
+          coreY: -4,
+          coreScale: 1.035,
           copyY: -16,
           copyAlpha: 0.22,
           visualY: -10,
@@ -170,6 +201,8 @@ export function initHeroCinematic(): Disposer | null {
           worldScale: 1.02,
           shellRotate: 0.25,
           shellScale: 0.992,
+          coreY: -2,
+          coreScale: 1.02,
           copyY: -8,
           copyAlpha: 0.5,
           visualY: -4,
@@ -195,5 +228,87 @@ export function initHeroCinematic(): Disposer | null {
   return () => {
     stopMotion();
     clean();
+  };
+}
+
+/**
+ * SRA Core module hotspots (Phase 03 spatial world).
+ *
+ * Hotspots are real anchors into existing journey zones. Hover/focus label
+ * visibility is CSS-owned; this controller keeps the single-active emphasis in
+ * sync (`[data-core-state]` on the hotspot and on `.hero-core`) so the central
+ * frame reacts to selection the same way the SRA 2.3 captures did.
+ */
+/**
+ * Phase 04 — scroll storytelling, core module push.
+ *
+ * When a module hotspot becomes the selected world target, the central core
+ * (voxel rig + module nav layer) gets a short camera push towards the camera
+ * plane. The tween is manual on `.hero-core-rig` / `.hero-core-nav`; while the
+ * player is idle the hero scrub writer is paused, so the manual push owns the
+ * transform without fighting the ScrollTrigger camera.
+ */
+let corePushTimeline: gsap.core.Timeline | null = null;
+
+export function pushCoreModule(duration = 1.1): void {
+  const hero = document.querySelector<HTMLElement>(".hero");
+  const rig = hero?.querySelector<HTMLElement>(".hero-core-rig");
+  const nav = hero?.querySelector<HTMLElement>(".hero-core-nav");
+  if (!rig || !nav) return;
+  if (isCalmMotion()) return;
+
+  const desktop = window.matchMedia("(min-width: 64rem)").matches;
+  const coreY = desktop ? -6 : -4;
+  const coreScale = desktop ? 1.12 : 1.06;
+
+  corePushTimeline?.kill();
+  const timeline = gsap.timeline({ duration, ease: "power3.inOut" });
+  timeline.to(rig, { yPercent: coreY, scale: coreScale, duration, ease: "power3.inOut" });
+  timeline.to(nav, { yPercent: coreY, scale: coreScale, duration, ease: "power3.inOut" });
+  corePushTimeline = timeline;
+  timeline.play();
+}
+
+export function initHeroCore(): Disposer | null {
+  const hotspots = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>("[data-core-hotspot]"),
+  );
+  if (hotspots.length === 0) return null;
+
+  const setActive = (hotspot: HTMLAnchorElement): void => {
+    for (const other of hotspots) {
+      if (other !== hotspot) other.setAttribute("data-core-state", "idle");
+    }
+    hotspot.setAttribute("data-core-state", "active");
+    hotspot.closest<HTMLElement>(".hero-core")?.setAttribute("data-core-state", "active");
+    pushCoreModule();
+  };
+
+  const handlers: Array<{
+    hotspot: HTMLAnchorElement;
+    activate: () => void;
+    onKeyDown: (event: KeyboardEvent) => void;
+  }> = [];
+
+  for (const hotspot of hotspots) {
+    const activate = (): void => setActive(hotspot);
+    const onKeyDown = (event: KeyboardEvent): void => {
+      /* Enter is handled by the browser's native anchor activation, which
+         fires `click` and navigates. Space is not a native link activation,
+         so translate it into a real click instead of swallowing it. */
+      if (event.key !== " ") return;
+      event.preventDefault();
+      hotspot.click();
+    };
+    hotspot.addEventListener("click", activate);
+    hotspot.addEventListener("keydown", onKeyDown);
+    handlers.push({ hotspot, activate, onKeyDown });
+  }
+
+  return () => {
+    for (const { hotspot, activate, onKeyDown } of handlers) {
+      hotspot.removeEventListener("click", activate);
+      hotspot.removeEventListener("keydown", onKeyDown);
+    }
   };
 }

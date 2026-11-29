@@ -507,6 +507,17 @@ html:not(.js) .hud-nav[data-journey] .journey-meter {
       transparent 74%
     );
   opacity: 0.8;
+  animation: scene-atmo-fade 900ms steps(3, end) both;
+}
+
+@keyframes scene-atmo-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.8;
+  }
 }
 
 .scene-atmo-grid {
@@ -665,6 +676,17 @@ html:not(.js) .hud-nav[data-journey] .journey-meter {
 
 :root[data-theme="light"] .scene-atmo-wash {
   opacity: 0.56;
+  animation: scene-atmo-fade-light 900ms steps(3, end) both;
+}
+
+@keyframes scene-atmo-fade-light {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.56;
+  }
 }
 
 :root[data-theme="light"] .scene-atmo-grid {
@@ -704,7 +726,8 @@ html:not(.js) .hud-nav[data-journey] .journey-meter {
 html[data-motion="calm"] .scene-atmo-motes i,
 html[data-motion="calm"] .scene-atmo-beam,
 html[data-motion="calm"] .scene-atmo-portal::before,
-html[data-motion="calm"] .scene-atmo-portal::after {
+html[data-motion="calm"] .scene-atmo-portal::after,
+html[data-motion="calm"] .scene-atmo-wash {
   animation: none;
 }
 
@@ -754,6 +777,7 @@ html[data-motion="calm"] .journey-track::after {
   .scene-atmo-beam,
   .scene-atmo-portal::before,
   .scene-atmo-portal::after,
+  .scene-atmo-wash,
   .skill-matrix .ability-link__signal {
     animation: none !important;
   }

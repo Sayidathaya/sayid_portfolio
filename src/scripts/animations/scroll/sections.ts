@@ -788,9 +788,16 @@ export function initScrollSections(): () => void {
         const record = q(".hero-record", hero);
         const bottomline = q(".hero-bottomline", hero);
         markMotion(
-          [chrome, monitor, record, bottomline, ...monitorParts, ...titleLines, ...copy].filter(
-            Boolean,
-          ) as Element[],
+          [
+            chrome,
+            monitor,
+            record,
+            bottomline,
+            ...monitorParts,
+            ...titleLines,
+            ...copy,
+            q<HTMLElement>(".hero-core-frame", hero),
+          ].filter(Boolean) as Element[],
         );
 
         const countStats = (): void => {
@@ -840,6 +847,11 @@ export function initScrollSections(): () => void {
           )
           .from(record, { autoAlpha: 0, x: 18, y: 14, rotate: 2, duration: 0.45 }, "<0.12")
           .from(bottomline, { autoAlpha: 0, y: 10, duration: 0.3 }, "<0.1")
+          .from(
+            q<HTMLElement>(".hero-core-frame", hero),
+            { autoAlpha: 0, y: 30, duration: 0.55, ease: "steps(5)" },
+            "<0.12",
+          )
           .call(countStats, [], "<0.3");
 
         const playEntrance = (): void => {
