@@ -25,6 +25,25 @@ interface Burst {
   size: number;
 }
 
+interface Enemy {
+  angle: number;
+  ring: number;
+  radius: number;
+  speed: number;
+  size: number;
+  tone: number;
+}
+
+interface Bullet {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  radius: number;
+}
+
 interface Palette {
   ink: string;
   dim: string;
@@ -98,9 +117,15 @@ export function initPixelObservatory(): Disposer | null {
   let palette = readPalette();
   let stars: Star[] = [];
   let bursts: Burst[] = [];
+  let enemies: Enemy[] = [];
+  let bullets: Bullet[] = [];
   let nodePositions: Array<{ x: number; y: number }> = [];
   let activeIndex = -1;
   let inView = false;
+  let score = 0;
+  let wave = 1;
+  let killsInWave = 0;
+  let nextSpawnAt = 0;
   let calm = isCalmMotion();
   let running = false;
   let frameId = 0;
@@ -419,6 +444,32 @@ export function initPixelObservatory(): Disposer | null {
     ctx.restore();
   };
 
+  const drawEnemies = (): void => {
+    for (const enemy of enemies) {
+      const position = enemyPosition(enemy);
+      const tone = palette.accents[enemy.tone] ?? palette.accents[2];
+      const half = Math.round(enemy.size / 2);
+      ctx.save();
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = tone;
+      ctx.fillRect(Math.round(position.x - half), Math.round(position.y - half), enemy.size, enemy.size);
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = palette.ink;
+      ctx.fillRect(Math.round(position.x - half + 1), Math.round(position.y - half + 1), enemy.size - 2, enemy.size - 2);
+      ctx.restore();
+    }
+  };
+
+  const drawBullets = (): void => {
+    for (const bullet of bullets) {
+      ctx.save();
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = palette.accents[1] ?? palette.ink;
+      ctx.fillRect(Math.round(bullet.x) - 2, Math.round(bullet.y) - 2, 4, 4);
+      ctx.restore();
+    }
+  };
+
   const draw = (time: number, dt: number): void => {
     if (width < 2 || height < 2) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -427,6 +478,8 @@ export function initPixelObservatory(): Disposer | null {
     drawOrbit(time);
     drawStars(time);
     drawCore(time);
+    drawEnemies();
+    drawBullets();
     drawSignals(time);
     drawBursts(dt);
     drawPointer();
@@ -443,11 +496,112 @@ export function initPixelObservatory(): Disposer | null {
     pointer.y += (pointer.targetY - pointer.y) * amount;
   };
 
+  const enemyPosition = (enemy: Enemy): { x: number; y: number } => {
+    const centre = center();
+    return {
+      x: centre.x + Math.cos(enemy.angle) * enemy.radius,
+      y: centre.y + Math.sin(enemy.angle) * enemy.radius,
+    };
+  };
+
+  const spawnEnemy = (): void => {
+    const rings = [
+      { rx: Math.min(width * 0.4, 390), ry: Math.min(height * 0.34, 170) },
+      { rx: Math.min(width * 0.28, 270), ry: Math.min(height * 0.24, 118) },
+      { rx: Math.min(width * 0.15, 145), ry: Math.min(height * 0.13, 64) },
+    ];
+    const ring = Math.floor(Math.random() * rings.length);
+    enemies.push({
+      angle: Math.random() * Math.PI * 2,
+      ring,
+      radius: Math.max(40, Math.min(rings[ring]?.rx ?? 100, rings[ring]?.ry ?? 100)),
+      speed: 0.00035 + Math.random() * 0.0009,
+      size: 4 + Math.floor(Math.random() * 3),
+      tone: Math.floor(Math.random() * 4),
+    });
+  };
+
+  const killEnemy = (index: number): void => {
+    const enemy = enemies[index];
+    if (!enemy) return;
+    enemies.splice(index, 1);
+    score += 1;
+    if (killsInWave >= 3) {
+      wave = Math.min(99, wave + 1);
+      killsInWave = 0;
+    } else {
+      killsInWave += 1;
+    }
+    const position = enemyPosition(enemy);
+    spawnBurst(position.x, position.y, 10);
+    setReadout(
+      `MINIGAME // WAVE ${String(wave).padStart(2, "0")} // SCORE ${String(score).padStart(3, "0")}`,
+      true,
+    );
+  };
+
+  const fireBullet = (targetX: number, targetY: number): void => {
+    if (calm) return;
+    const distance = Math.hypot(targetX - pointer.x, targetY - pointer.y);
+    if (distance < 1) return;
+    const speed = 0.5;
+    bullets.push({
+      x: pointer.x,
+      y: pointer.y,
+      vx: ((targetX - pointer.x) / distance) * speed,
+      vy: ((targetY - pointer.y) / distance) * speed,
+      life: 1100,
+      max: 1100,
+      radius: 3,
+    });
+  };
+
+  const update = (dt: number): void => {
+    if (calm) {
+      bullets = bullets.filter((bullet) => bullet.life > 0);
+      return;
+    }
+
+    const now = performance.now();
+    const spawnInterval = Math.max(420, 1300 - (wave - 1) * 160);
+    if (enemies.length < 6 + Math.min(3, wave - 1) && now >= nextSpawnAt) {
+      spawnEnemy();
+      nextSpawnAt = now + spawnInterval;
+    }
+
+    for (let index = bullets.length - 1; index >= 0; index -= 1) {
+      const bullet = bullets[index];
+      if (!bullet) continue;
+      bullet.x += bullet.vx * dt;
+      bullet.y += bullet.vy * dt;
+      bullet.life -= dt;
+      if (bullet.life <= 0) {
+        bullets.splice(index, 1);
+        continue;
+      }
+      for (let enemyIndex = enemies.length - 1; enemyIndex >= 0; enemyIndex -= 1) {
+        const enemy = enemies[enemyIndex];
+        if (!enemy) continue;
+        const position = enemyPosition(enemy);
+        const distance = Math.hypot(bullet.x - position.x, bullet.y - position.y);
+        if (distance > bullet.radius + enemy.size) continue;
+        killEnemy(enemyIndex);
+        bullets.splice(index, 1);
+        break;
+      }
+    }
+
+    for (const enemy of enemies) {
+      enemy.angle += enemy.speed * (dt / 1000);
+    }
+  };
+
   const frame = (time: number): void => {
     if (!running) return;
     const dt = Math.min(64, Math.max(0, time - lastFrame || 16));
     lastFrame = time;
     easePointer(dt);
+    update(dt);
     draw(time, dt);
     frameId = window.requestAnimationFrame(frame);
   };
@@ -514,7 +668,9 @@ export function initPixelObservatory(): Disposer | null {
 
   const onPointerDown = (event: PointerEvent): void => {
     const rect = stage.getBoundingClientRect();
-    spawnBurst(event.clientX - rect.left, event.clientY - rect.top, 16);
+    const targetX = event.clientX - rect.left;
+    const targetY = event.clientY - rect.top;
+    fireBullet(targetX, targetY);
     if (calm) draw(performance.now(), 0);
   };
 
@@ -586,6 +742,8 @@ export function initPixelObservatory(): Disposer | null {
     calm = mode === "calm";
     if (calm) {
       stop();
+      enemies.length = 0;
+      bullets.length = 0;
       defaultReadout();
       draw(performance.now(), 0);
     } else {

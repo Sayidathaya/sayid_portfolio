@@ -22,6 +22,7 @@ editorial storytelling, and the existing 8-bit SRA identity.
 | `src/scripts/animations/footer/observatory.ts` | **Completed** | Canvas 2D engine (DPR-aware, deterministic star field, orbit rings, core pulse, signal spokes, pointer bursts, grid), visibility/IntersectionObserver pause, calm-mode single frame, theme `MutationObserver`, `sra:journey-state` finale lock, cleanup disposer. |
 | `src/styles/observatory.css` | **Completed** | `@layer components` panel, dark + light variants, responsive breakpoints. Imported in `global.css`; mounted in `BaseLayout.astro` inside `.console-top`. Registered in `animations/index.ts` boot order. |
 | Static fallback | **Completed** | Deterministic CSS starfall replaces canvas once `[data-observatory-ready]` flips; JS-off path still legible. |
+| Minigame — mini enemies + shoot | **Completed** | Pixel mini-enemies orbit the signal rings; click/tap fires a pixel projectile from the pointer; hit → explosion burst + `MINIGAME // WAVE nn // SCORE nnn` readout; adaptive wave spawning (interval shortens per wave, concurrency cap); bullets/enemies cleared; disabled under calm; no extra dependencies. |
 
 ## B — Hero Title Orbit (depth layer)
 
@@ -71,6 +72,7 @@ Automated pass through the agent-browser + CDP layer against the production buil
 | Observatory canvas | 1440 / 1920 / 360 | **Pass** — Canvas 2D context active, `data-observatory-ready=true`, sampled frame pixels drawn (non-transparent alpha, accent colour present). |
 | Observatory registry links | all | **Pass** — 6 real `profile.links` rendered with real hrefs; external links carry `target="_blank" rel="noopener noreferrer"`. |
 | Observatory keyboard response | — | **Pass** — focus on signal → readout `SIGNAL 01 // GITHUB (OPENS IN A NEW TAB) // LOCKED`, `data-live=true`, `:focus-visible` true; blur → reset. |
+| Observatory minigame interaction | — | **Pass** — observatory scrolled into view, pointer move + real mouse down/up + synthetic clicks executed repeatedly; no page/console errors; canvas keeps rendering; signal registry and readout unaffected; disabled under calm. Kill→score state transitions verified by inspection + strict type-check (not a screenshot readback). |
 | Calm motion → observatory | — | **Pass** — readout switched to `STATIC FIELD // CALM MOTION`. |
 | Theme switching | light / dark | **Pass** — `html[data-theme]` toggled; observatory field gradient and canvas palette re-resolved; default restored to `dark`. |
 | Console errors | — | **Pass** — no page errors captured during the executed QA window. |
