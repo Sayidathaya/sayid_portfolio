@@ -9,9 +9,10 @@ interface Props {
   roleCount: number;
   projectCount: number;
   certificateCount: number;
+  captureCount: number;
 }
 
-const { profile, groups, roleCount, projectCount, certificateCount } = Astro.props;
+const { profile, groups, roleCount, projectCount, certificateCount, captureCount } = Astro.props;
 
 const fallbackTones: ChromaticTone[] = ["blue", "red", "purple"];
 const fallbackCodes = ["B-01", "R-02", "H-03"];
@@ -40,8 +41,8 @@ const marquee = [
   "Build it clear",
   "Read it closely",
   "Leave a record",
-  "SRA 2.1",
-  "Arcade universe",
+  "SRA 3.0",
+  "Living pixel universe",
 ];
 ---
 
@@ -64,7 +65,7 @@ const marquee = [
         Intermission // Player manifesto
       </p>
       <p class="manifesto-bar-note">Between the dossier and the journey</p>
-      <p class="manifesto-bar-build">SRA 2.1 // Arcade universe</p>
+      <p class="manifesto-bar-build">SRA 3.0 // Living pixel universe</p>
     </header>
 
     <div class="manifesto-stage">
@@ -141,6 +142,10 @@ const marquee = [
       <div>
         <dt>Credentials</dt>
         <dd>{count(certificateCount)}</dd>
+      </div>
+      <div>
+        <dt>Fields captured</dt>
+        <dd>{count(captureCount)}</dd>
       </div>
       <div class="manifesto-record__note">
         <dt>Status</dt>

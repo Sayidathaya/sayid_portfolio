@@ -275,14 +275,55 @@ export function initHeroCore(): Disposer | null {
   );
   if (hotspots.length === 0) return null;
 
+  const core = q<HTMLElement>(".hero-core");
+  const readout = q<HTMLElement>("[data-core-readout]");
+  const readoutLabel = q<HTMLElement>("[data-core-readout-label]");
+  const readoutCopy = q<HTMLElement>("[data-core-readout-copy]");
+  const moduleTotal = String(hotspots.length).padStart(2, "0");
+  const defaultDetail = `${moduleTotal} modules online · select a node`;
+
+  const writeReadout = (label: string, detail: string, live: boolean): void => {
+    if (readoutLabel) readoutLabel.textContent = label;
+    if (readoutCopy) readoutCopy.textContent = detail;
+    if (readout) readout.dataset.live = String(live);
+  };
+
   const setActive = (hotspot: HTMLAnchorElement): void => {
     for (const other of hotspots) {
       if (other !== hotspot) other.setAttribute("data-core-state", "idle");
     }
     hotspot.setAttribute("data-core-state", "active");
-    hotspot.closest<HTMLElement>(".hero-core")?.setAttribute("data-core-state", "active");
+    core?.setAttribute("data-core-state", "active");
+    writeReadout(
+      hotspot.dataset.coreLabel ?? "MODULE ONLINE",
+      hotspot.dataset.coreDetail ?? defaultDetail,
+      true,
+    );
     pushCoreModule();
   };
+
+  const resetCoreModules = (): void => {
+    for (const hotspot of hotspots) hotspot.setAttribute("data-core-state", "idle");
+    core?.setAttribute("data-core-state", "idle");
+    writeReadout("STANDBY", defaultDetail, false);
+  };
+
+  /* Phase 04 — digital ecosystem: the scene director is the single source of
+     truth for the narrative ("where am I?"), so it announces the module that owns
+     the zone being entered. This listener is the single ownership point for core
+     module state + camera push, keeping the hero controller free of scene logic. */
+  const onCoreModule = (event: Event): void => {
+    const module = (event as CustomEvent<{ module?: string | null }>).detail?.module ?? null;
+    const hotspot = module
+      ? (hotspots.find((item) => item.dataset.coreHotspot === module) ?? null)
+      : null;
+    if (module && hotspot) {
+      setActive(hotspot);
+      return;
+    }
+    resetCoreModules();
+  };
+  document.addEventListener("sra:core-module", onCoreModule);
 
   const handlers: Array<{
     hotspot: HTMLAnchorElement;
@@ -306,6 +347,7 @@ export function initHeroCore(): Disposer | null {
   }
 
   return () => {
+    document.removeEventListener("sra:core-module", onCoreModule);
     for (const { hotspot, activate, onKeyDown } of handlers) {
       hotspot.removeEventListener("click", activate);
       hotspot.removeEventListener("keydown", onKeyDown);

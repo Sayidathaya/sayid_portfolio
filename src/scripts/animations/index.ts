@@ -2,6 +2,7 @@ import { initAudioDeckMotion } from "./audio/audio-animation";
 import { initAudioDeck } from "./audio/audio-controller";
 import { initMicroSlatsBackground } from "./background/micro-slats-controller";
 import { applyInitialHash, initSmoothScroll, requestJourneyRefresh, settleJourney } from "./core/smoother";
+import { initPixelObservatory } from "./footer/observatory";
 import { initGalleries } from "./galleries/galleries";
 import { initIdentityScanner } from "./identity/scanner";
 import { initIntro } from "./intro/intro";
@@ -73,6 +74,7 @@ const start = (): void => {
   attempt("hero core", initHeroCore);
   attempt("identity scanner", initIdentityScanner);
   attempt("scene director", initSceneDirector);
+  attempt("pixel observatory", initPixelObservatory);
   attempt("audio deck", initAudioDeck);
   attempt("audio motion", initAudioDeckMotion);
 

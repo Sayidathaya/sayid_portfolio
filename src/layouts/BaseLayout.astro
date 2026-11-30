@@ -9,6 +9,7 @@ import { getCollection } from "astro:content";
 import AudioDeck from "../components/AudioDeck.astro";
 import MicroSlatsBackground from "../components/MicroSlatsBackground.astro";
 import PixelArt from "../components/PixelArt.astro";
+import PixelParticleObservatory from "../components/PixelParticleObservatory.astro";
 import PixelIcon from "../components/PixelIcon.astro";
 import PixelSprite from "../components/PixelSprite.astro";
 import Seal from "../components/Seal.astro";
@@ -297,6 +298,28 @@ const familyName = nameParts.at(-1) ?? profile.name;
 
         <footer class="console" aria-labelledby="footer-title">
       <div class="console-scene" aria-hidden="true">
+        <svg class="console-particles" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+          <path
+            class="console-particles-line"
+            d="M40 200 L105 150 L165 185 L235 95 L300 130"
+            fill="none"
+          />
+          <g class="console-particles-node">
+            <rect x="36" y="196" width="8" height="8" />
+          </g>
+          <g class="console-particles-node">
+            <rect x="101" y="146" width="8" height="8" />
+          </g>
+          <g class="console-particles-node">
+            <rect x="161" y="181" width="8" height="8" />
+          </g>
+          <g class="console-particles-node">
+            <rect x="231" y="91" width="8" height="8" />
+          </g>
+          <g class="console-particles-node">
+            <rect x="296" y="126" width="8" height="8" />
+          </g>
+        </svg>
         <span class="console-stars"></span>
         <span class="console-sun"></span>
         <span class="console-skyline">
@@ -437,9 +460,11 @@ const familyName = nameParts.at(-1) ?? profile.name;
               </div>
             </dl>
             <p class="console-thanks">Thanks for playing.</p>
-            <p class="console-credits-foot">SRA · 9.0 / 2026</p>
+            <p class="console-credits-foot">SRA · 3.0 / 2026</p>
           </aside>
         </div>
+
+        <PixelParticleObservatory profile={profile} />
       </div>
 
       <div class="console-marquee" aria-hidden="true">
@@ -478,7 +503,7 @@ const familyName = nameParts.at(-1) ?? profile.name;
       <span class="page-curtain-label">
         <i></i>
         Loading next chapter
-        <b>SRA // 2.1</b>
+        <b>SRA // 3.0</b>
       </span>
     </div>
 

@@ -59,9 +59,16 @@ const initProfileMode = (): void => {
   const initial = readStoredMode();
   apply(initial ?? "builder", false);
 
+  let activeMode: ProfileMode = initial ?? "builder";
+
+  const setMode = (mode: ProfileMode, persist: boolean): void => {
+    activeMode = mode;
+    apply(mode, persist);
+  };
+
   for (const button of buttons) {
     button.addEventListener("click", () => {
-      if (isMode(button.dataset.profileModeBtn)) apply(button.dataset.profileModeBtn, true);
+      if (isMode(button.dataset.profileModeBtn)) setMode(button.dataset.profileModeBtn, true);
     });
   }
 
@@ -75,8 +82,45 @@ const initProfileMode = (): void => {
     const next = buttons[(index + step + buttons.length) % buttons.length];
     if (!next) return;
     next.focus();
-    if (isMode(next.dataset.profileModeBtn)) apply(next.dataset.profileModeBtn, true);
+    if (isMode(next.dataset.profileModeBtn)) setMode(next.dataset.profileModeBtn, true);
   });
+
+  /* Phase 03 — Builder / Creator touch swipe (scoped to the profile section).
+     Swipe left advances (Builder → Creator), swipe right goes back (Creator →
+     Builder). Vertical page scroll is never intercepted. */
+  const touchStart = { x: 0, y: 0 };
+  let tracking = false;
+
+  const onTouchStart = (event: TouchEvent): void => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    tracking = true;
+    touchStart.x = touch.clientX;
+    touchStart.y = touch.clientY;
+  };
+
+  const onTouchEnd = (event: TouchEvent): void => {
+    if (!tracking) return;
+    tracking = false;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStart.x;
+    const dy = touch.clientY - touchStart.y;
+    touchStart.x = 0;
+    touchStart.y = 0;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    const swipeThreshold = 48;
+    if (absX < swipeThreshold || absX < absY) return;
+    const step = dx < 0 ? 1 : -1;
+    const index = buttons.findIndex((button) => button.dataset.profileModeBtn === activeMode);
+    if (index < 0) return;
+    const next = buttons[(index + step + buttons.length) % buttons.length];
+    if (next && isMode(next.dataset.profileModeBtn)) setMode(next.dataset.profileModeBtn, true);
+  };
+
+  section.addEventListener("touchstart", onTouchStart, { passive: true });
+  section.addEventListener("touchend", onTouchEnd, { passive: true });
 };
 
 initProfileMode();

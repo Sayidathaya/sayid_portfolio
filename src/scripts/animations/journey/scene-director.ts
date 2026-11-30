@@ -119,6 +119,17 @@ export interface JourneyStateDetail {
   navId: string | null;
 }
 
+/** Phase 04 — digital ecosystem: the SRA core monument lights the module that
+ * owns the zone being entered (design §7 scene connections). Scenes without a
+ * module (title, project worlds, finale placeholder) hand the core back to idle. */
+const CORE_MODULE_BY_SCENE: Readonly<Record<string, string>> = {
+  about: "identity",
+  experience: "career",
+  skills: "abilities",
+  certificates: "archive",
+  contact: "signal",
+};
+
 type Disposer = () => void;
 
 /** Scene switches when the next section crosses this line of the viewport. */
@@ -236,6 +247,28 @@ export function initSceneDirector(): Disposer | null {
     root.dataset.journeyTone = scene.tone;
     compass.dataset.tone = scene.tone;
     compass.dataset.scene = scene.id;
+
+    /* Phase 02 — global scene integration: leaving the spatial title zone hands
+       the SRA core back to its idle spatial state so the next zone scene starts
+       from a clean core posture. The SceneDirector stays the single source of
+       truth; this only mirrors the narrative hand-off onto the existing core
+       state host. */
+    /* Phase 04 — digital ecosystem: entering a mapped zone scene lights the core
+       module that owns that scene (design §7 scene connections) through the
+       single hero-owned selection path, so scroll-driven zone entry and hotspot
+       selection share one source of truth. */
+    const coreModule = scene.id === "top" ? null : (CORE_MODULE_BY_SCENE[scene.id] ?? null);
+    if (coreModule) {
+      document.dispatchEvent(
+        new CustomEvent<{ module: string }>("sra:core-module", { detail: { module: coreModule } }),
+      );
+    } else {
+      const core = document.querySelector<HTMLElement>(".hero-core");
+      if (core) core.setAttribute("data-core-state", "idle");
+      for (const hotspot of document.querySelectorAll<HTMLAnchorElement>("[data-core-hotspot]")) {
+        hotspot.setAttribute("data-core-state", "idle");
+      }
+    }
 
     const number = String(index + 1).padStart(2, "0");
     if (zoneLabel) zoneLabel.textContent = number;

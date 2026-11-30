@@ -1,0 +1,141 @@
+---
+import type { Profile } from "../types/portfolio";
+
+/**
+ * Post-credits Pixel Particle Observatory.
+ *
+ * The canvas is decorative and progressive: the static star field below is the
+ * no-JS / no-WebGL fallback, while every social destination stays a real HTML
+ * link. The controller lives in `scripts/animations/footer/observatory.ts`.
+ */
+interface Props {
+  profile: Profile;
+}
+
+const { profile } = Astro.props;
+const links = profile.links ?? [];
+const linksLabel = String(links.length).padStart(2, "0");
+const tones = ["blue", "red", "yellow", "purple"] as const;
+
+/* Deterministic fallback stars keep the observatory legible with no script at
+   all. The canvas replaces them with the live field once it is ready. */
+const fallbackStars = Array.from({ length: 46 }, (_, index) => ({
+  x: ((index * 37 + 11) % 96) + 2,
+  y: ((index * 53 + 7) % 91) + 3,
+  size: index % 11 === 0 ? 3 : index % 4 === 0 ? 2 : 1,
+  tone: ["ink", "ink", "blue", "yellow", "purple", "red"][index % 6] ?? "ink",
+  delay: -(index % 9),
+}));
+---
+
+<section class="observatory" data-observatory aria-labelledby="observatory-title">
+  <span class="observatory-spectrum" aria-hidden="true"></span>
+
+  <header class="observatory-head" data-reveal>
+    <div class="observatory-heading">
+      <p class="observatory-kicker">
+        <span class="observatory-pip" aria-hidden="true"></span>
+        Post-credits // Deep field
+      </p>
+      <h2 id="observatory-title" class="observatory-title">
+        Pixel Particle Observatory
+      </h2>
+    </div>
+    <p class="observatory-note">
+      The record, charted as a live signal map. Every node below is a real
+      destination — no generated links.
+    </p>
+  </header>
+
+  <div class="observatory-stage" data-reveal>
+    <div class="observatory-field" data-observatory-stage>
+      <div class="observatory-static" aria-hidden="true">
+        <span class="observatory-static-orbit observatory-static-orbit--a"></span>
+        <span class="observatory-static-orbit observatory-static-orbit--b"></span>
+        <span class="observatory-static-orbit observatory-static-orbit--c"></span>
+        <span class="observatory-static-core"></span>
+        {
+          fallbackStars.map((star) => (
+            <i
+              class:list={["observatory-static-star", `observatory-static-star--${star.tone}`]}
+              style={`left:${star.x}%;top:${star.y}%;width:${star.size}px;height:${star.size}px;animation-delay:${star.delay}s`}
+            />
+          ))
+        }
+        <span class="observatory-static-label">STATIC FIELD // JS OFFLINE</span>
+      </div>
+
+      <canvas class="observatory-canvas" data-observatory-canvas aria-hidden="true"></canvas>
+
+      <div class="observatory-reticle" aria-hidden="true">
+        <span class="observatory-corner observatory-corner--tl"></span>
+        <span class="observatory-corner observatory-corner--tr"></span>
+        <span class="observatory-corner observatory-corner--bl"></span>
+        <span class="observatory-corner observatory-corner--br"></span>
+        <span class="observatory-axis observatory-axis--x"></span>
+        <span class="observatory-axis observatory-axis--y"></span>
+        <span class="observatory-field-label">ORBIT // SRA–01</span>
+        <span class="observatory-field-grade">MAG 08.0</span>
+        <p class="observatory-readout" data-observatory-readout>
+          ORBIT IDLE // HOVER A SIGNAL TO TRACE
+        </p>
+      </div>
+    </div>
+
+    <nav class="observatory-registry" aria-label="Signal registry">
+      <div class="observatory-registry-head">
+        <p>Signal registry</p>
+        <span aria-hidden="true">{linksLabel} nodes</span>
+      </div>
+
+      {
+        links.length > 0 ? (
+          <ul class="observatory-list" role="list">
+            {links.map((link, index) => {
+              const external = link.href.startsWith("http");
+              return (
+                <li>
+                  <a
+                    class="observatory-link"
+                    data-observatory-link
+                    data-node={index}
+                    data-tone={tones[index % tones.length]}
+                    href={link.href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    data-reveal
+                  >
+                    <span class="observatory-link-node" aria-hidden="true"></span>
+                    <span class="observatory-link-index" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span class="observatory-link-copy">
+                      <span class="observatory-link-label">
+                        {link.label}
+                        {external && <span class="sr-only"> (opens in a new tab)</span>}
+                      </span>
+                      {link.caption && (
+                        <span class="observatory-link-caption">{link.caption}</span>
+                      )}
+                    </span>
+                    <span class="observatory-link-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p class="observatory-empty">
+            No external signals are filed. Use the contact terminal above to open
+            a direct channel.
+          </p>
+        )
+      }
+
+      <p class="observatory-registry-foot">
+        <span>Hover or focus a signal to lock its star.</span>
+        <span aria-hidden="true">SRA // 3.0</span>
+      </p>
+    </nav>
+  </div>
+</section>

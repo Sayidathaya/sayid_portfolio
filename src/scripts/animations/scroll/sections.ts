@@ -683,6 +683,23 @@ const revealFooter = (): void => {
     position: "<0.12",
   });
   addReveal(timeline, q(".console-return", footer), { y: 8, duration: 0.4 });
+  addReveal(timeline, q(".observatory-head", footer), {
+    y: 14,
+    wipe: "up",
+    duration: 0.55,
+    position: "<0.14",
+  });
+  addReveal(timeline, q(".observatory-stage", footer), {
+    y: 18,
+    duration: 0.6,
+    position: "<0.08",
+  });
+  addReveal(timeline, qa(".observatory-link", footer), {
+    y: 8,
+    duration: 0.36,
+    stagger: 0.035,
+    position: "<0.12",
+  });
   addReveal(timeline, q(".console-credits", footer), {
     y: 18,
     wipe: "up",

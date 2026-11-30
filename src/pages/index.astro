@@ -135,6 +135,17 @@ const ticker = [
     <div class="hero-world" aria-hidden="true">
       <span class="hero-stars hero-stars--far" data-parallax data-depth="1.5"></span>
       <span class="hero-stars hero-stars--near" data-parallax data-depth="2.5"></span>
+      <span class="hero-orbit" aria-hidden="true">
+        <span class="hero-orbit-ring hero-orbit-ring--a"></span>
+        <span class="hero-orbit-ring hero-orbit-ring--b"></span>
+        <span class="hero-orbit-ring hero-orbit-ring--c"></span>
+        <span class="hero-orbit-rotor">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span class="hero-orbit-cross"></span>
+        <span class="hero-orbit-label hero-orbit-label--a">SECTOR 01 // TITLE ORBIT</span>
+        <span class="hero-orbit-label hero-orbit-label--b">GRAVITY WELL // SRA–CORE</span>
+      </span>
       <span class="hero-sun" data-parallax data-depth="3"></span>
       <span class="hero-cloud hero-cloud--a"></span>
       <span class="hero-cloud hero-cloud--b"></span>
@@ -193,9 +204,13 @@ const ticker = [
         <span class="hero-core-annotation hero-core-annotation--zone" aria-hidden="true">
           ZONE // TITLE
         </span>
-        <p class="hero-core-tag micro" data-core-tag>
-          <span>UNIT-01 // CORE</span>
-        </p>
+        <div class="hero-core-tag" data-core-tag>
+          <span class="hero-core-tag-unit">UNIT-01 // CORE</span>
+          <span class="hero-core-readout" data-core-readout aria-hidden="true">
+            <b data-core-readout-label>STANDBY</b>
+            <span data-core-readout-copy>05 modules online · select a node</span>
+          </span>
+        </div>
       </div>
 
       <div class="hero-core-nav">
@@ -203,6 +218,8 @@ const ticker = [
         class="hero-core-hotspot hero-core-hotspot--identity"
         href="#about"
         data-core-hotspot="identity"
+        data-core-label="IDENTITY ARCHIVE"
+        data-core-detail={`${count(highlights)} highlights · profile dossier`}
         data-core-state="idle"
         aria-label="SRA core module — identity archive"
       >
@@ -214,6 +231,8 @@ const ticker = [
         class="hero-core-hotspot hero-core-hotspot--career"
         href="#experience"
         data-core-hotspot="career"
+        data-core-label="CAREER WORLD"
+        data-core-detail={`${count(experience.length)} milestones · interactive timeline`}
         data-core-state="idle"
         aria-label="SRA core module — career world"
       >
@@ -225,6 +244,8 @@ const ticker = [
         class="hero-core-hotspot hero-core-hotspot--abilities"
         href="#skills"
         data-core-hotspot="abilities"
+        data-core-label="ABILITY CIRCUIT"
+        data-core-detail={`${count(skillCount)} skills · ${count(skills.length)} groups`}
         data-core-state="idle"
         aria-label="SRA core module — ability circuit"
       >
@@ -236,6 +257,8 @@ const ticker = [
         class="hero-core-hotspot hero-core-hotspot--archive"
         href="#certificates"
         data-core-hotspot="archive"
+        data-core-label="CREDENTIAL VAULT"
+        data-core-detail={`${count(totalCertificates)} credentials · verified archive`}
         data-core-state="idle"
         aria-label="SRA core module — credential vault"
       >
@@ -247,6 +270,8 @@ const ticker = [
         class="hero-core-hotspot hero-core-hotspot--signal"
         href="#contact"
         data-core-hotspot="signal"
+        data-core-label="SIGNAL PORTAL"
+        data-core-detail="Direct line · channel open"
         data-core-state="idle"
         aria-label="SRA core module — signal portal"
       >
@@ -259,7 +284,7 @@ const ticker = [
 
     <div class="shell hero-shell">
       <div class="hero-chrome">
-        <span>PLAYER 01 // SRA 2.1</span>
+        <span>PLAYER 01 // SRA 3.0</span>
         <span class="hero-chrome-mid">PORTFOLIO // SAYID RAFI A'THAYA</span>
         <span>STATUS <i class="signal-pip" aria-hidden="true"></i> ONLINE</span>
       </div>
@@ -653,6 +678,7 @@ const ticker = [
     roleCount={experience.length}
     projectCount={featured.length}
     certificateCount={totalCertificates}
+    captureCount={captures.length}
   />
 
   <SceneSeam label="ZONE 03 // EXPERIENCE JOURNEY" tone="quest" />

@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./chrome.css";
+@import "./observatory.css";
 @import "./hero.css";
 @import "./sections.css";
 @import "./multiverse.css";
