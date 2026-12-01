@@ -1,0 +1,127 @@
+---
+/**
+ * SRA 3.5 — VISITOR INTENT ROUTER.
+ *
+ * Optional, reversible way to pick a purpose. Routes point only at REAL
+ * existing section anchors; nothing is hidden; normal scrolling is untouched.
+ * Suggested routes are guidance, not invented portfolio data.
+ */
+
+interface Stop {
+  label: string;
+  href: string;
+}
+
+interface Route {
+  id: "recruiter" | "technical" | "creative";
+  code: string;
+  name: string;
+  hint: string;
+  tone: "blue" | "purple" | "yellow";
+  stops: Stop[];
+}
+
+const routes: Route[] = [
+  {
+    id: "recruiter",
+    code: "01",
+    name: "Recruiter",
+    hint: "Professional qualifications, quickly.",
+    tone: "blue",
+    stops: [
+      { label: "Identity", href: "#about" },
+      { label: "Experience", href: "#experience" },
+      { label: "Skills", href: "#skills" },
+      { label: "Projects", href: "#projects" },
+      { label: "Contact", href: "#contact" },
+    ],
+  },
+  {
+    id: "technical",
+    code: "02",
+    name: "Technical Collaborator",
+    hint: "Engineering, projects, evidence.",
+    tone: "purple",
+    stops: [
+      { label: "Skills", href: "#skills" },
+      { label: "Projects", href: "#projects" },
+      { label: "Technical Evidence", href: "#certificates" },
+      { label: "Contact", href: "#contact" },
+    ],
+  },
+  {
+    id: "creative",
+    code: "03",
+    name: "Creative Explorer",
+    hint: "Identity, captures, creative work.",
+    tone: "yellow",
+    stops: [
+      { label: "Identity", href: "#about" },
+      { label: "Field Captures", href: "#field-captures" },
+      { label: "Projects", href: "#projects" },
+    ],
+  },
+];
+---
+
+<section class="router" data-router aria-labelledby="router-title">
+  <h3 id="router-title" class="sr-only">Visitor intent router — WHY ARE YOU HERE?</h3>
+  <button
+    type="button"
+    class="router-toggle"
+    data-router-toggle
+    aria-expanded="false"
+    aria-controls="router-panel"
+  >
+    <i aria-hidden="true"></i>
+    WHY ARE YOU HERE? — Choose a route
+  </button>
+
+  <div id="router-panel" class="router-panel" data-router-panel hidden>
+    <div class="router-panel-head">
+      <p class="router-title">Choose a gateway</p>
+      <p class="router-hint">
+        Optional. Nothing is hidden; you can change or clear this anytime.
+      </p>
+    </div>
+
+    <ul class="router-routes" role="list" data-router-routes>
+      {
+        routes.map((route) => (
+          <li>
+            <button
+              type="button"
+              class={`router-route router-route--${route.id}`}
+              data-router-route={route.id}
+              aria-pressed="false"
+            >
+              <span class="router-route-code" aria-hidden="true">{route.code}</span>
+              <span class="router-route-name">{route.name}</span>
+              <span class="router-route-hint">{route.hint}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="router-journey" data-router-journey hidden>
+      <div class="router-journey-head">
+        <p class="router-journey-title" data-router-journey-title>Journey</p>
+        <p class="router-hint" data-router-progress aria-live="polite"></p>
+      </div>
+      <ol class="router-track" data-router-track role="list"></ol>
+      <p class="router-next" data-router-next></p>
+      <div class="router-actions">
+        <button type="button" class="router-change" data-router-change>Change route</button>
+        <button type="button" class="router-clear" data-router-clear>Clear route</button>
+      </div>
+    </div>
+  </div>
+
+  {/* Embedded route data for the controller (no invented targets). */}
+  <script
+    type="application/json"
+    data-router-data
+    set:html={JSON.stringify(routes)}
+  />
+</section>

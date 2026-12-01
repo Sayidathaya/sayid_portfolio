@@ -1,0 +1,161 @@
+---
+/**
+ * SRA 3.5 — PROOF-OF-WORK CONSTELLATION.
+ *
+ * An interactive pixel/knowledge network built from REAL portfolio data.
+ * Every edge is supported by real source content (no invented connections;
+ * validated at build time in `src/data/constellation.ts`). All real content
+ * and navigation remains accessible HTML; the SVG map is a visual layer.
+ */
+import { KIND_LABEL } from "../data/constellation";
+import type { ConstellationGraph, ConstellationNodeKind } from "../data/constellation";
+
+interface Props {
+  graph: ConstellationGraph;
+}
+
+const { graph } = Astro.props;
+
+const TIER: Record<ConstellationNodeKind, number> = {
+  "skill-group": 0,
+  skill: 0,
+  experience: 1,
+  project: 2,
+  certificate: 3,
+  "certificate-group": 3,
+  documentation: 4,
+};
+const TIER_LABEL = ["Skills", "Experience", "Projects", "Certificates", "Documentation"];
+
+const W = 1000;
+const H = 560;
+const tierCount = TIER_LABEL.length;
+
+const byTier = new Map<number, typeof graph.nodes>();
+for (const node of graph.nodes) {
+  const tier = TIER[node.kind];
+  const list = byTier.get(tier) ?? [];
+  list.push(node);
+  byTier.set(tier, list);
+}
+
+const positions = new Map<string, { x: number; y: number; tone: string }>();
+const TONE: Record<ConstellationNodeKind, string> = {
+  "skill-group": "var(--color-accent-blue)",
+  skill: "var(--color-accent-purple)",
+  experience: "var(--color-accent-red)",
+  project: "var(--color-accent-yellow)",
+  certificate: "var(--color-accent-blue)",
+  "certificate-group": "var(--color-accent-purple)",
+  documentation: "var(--color-muted)",
+};
+
+const pad = 56;
+const colX = (tier: number): number => pad + (tier * (W - pad * 2)) / (tierCount - 1);
+for (const [tier, list] of byTier) {
+  const count = list.length || 1;
+  list.forEach((node, index) => {
+    const y = pad + ((index + 0.5) / count) * (H - pad * 2);
+    positions.set(node.id, { x: colX(tier), y, tone: TONE[node.kind] });
+  });
+}
+
+const edgePaths: Array<{ d: string; kind: string; from: string; to: string }> = [];
+for (const edge of graph.edges) {
+  const a = positions.get(edge.from);
+  const b = positions.get(edge.to);
+  if (!a || !b) continue;
+  const midX = (a.x + b.x) / 2;
+  const d = `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} C ${midX.toFixed(1)} ${a.y.toFixed(1)}, ${midX.toFixed(1)} ${b.y.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  edgePaths.push({ d, kind: edge.kind, from: edge.from, to: edge.to });
+}
+
+// Group accessible list by tier.
+const grouped = new Map<number, typeof graph.nodes>();
+for (const node of graph.nodes) {
+  const tier = TIER[node.kind];
+  const list = grouped.get(tier) ?? [];
+  list.push(node);
+  grouped.set(tier, list);
+}
+
+const edgeCounts = { total: graph.edges.length } as const;
+const embed = JSON.stringify(graph);
+---
+
+<section class="constellation" data-constellation aria-labelledby="constellation-title">
+  <header>
+    <p class="pixel-callout" style="--note-tone: var(--color-accent-purple)" aria-hidden="true">PROOF-OF-WORK</p>
+    <h2 id="constellation-title" class="section-title" style="font-size:clamp(1.4rem,3.4vw,2.4rem);margin:0.4rem 0 0;">
+      Constellation
+    </h2>
+    <p class="router-hint" style="margin-top:0.4rem;max-width:62ch;">
+      What Sayid knows → has done → built → evidenced. Select a node to trace real
+      connections; only relationships provable from source data are shown. No
+      invented links, no fake scores.
+    </p>
+  </header>
+
+  <ul class="constellation-legend" aria-label="Legend">
+    {TIER_LABEL.map((label, tier) => <li><i style={`background:${["var(--color-accent-purple)","var(--color-accent-red)","var(--color-accent-yellow)","var(--color-accent-blue)","var(--color-muted)"][tier]}`}></i>{label}</li>)}
+    <li><i style="background:var(--color-accent-purple)"></i>uses skill</li>
+    <li><i style="background:var(--color-accent-yellow)"></i>documented</li>
+  </ul>
+
+  <p class="router-hint" data-constellation-status aria-live="polite">
+    {graph.nodes.length} real nodes · {edgeCounts.total} evidence links. Select any node.
+  </p>
+
+  <div class="constellation-map">
+    <svg
+      class="constellation-svg"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Proof-of-work constellation map. An accessible list follows."
+    >
+      <g aria-hidden="true">
+        {TIER_LABEL.map((label, tier) => (
+          <text x={colX(tier)} y={24} fill="var(--color-dim)" font-size="11" font-family="var(--font-pixel)" text-anchor="middle">{label.toUpperCase()}</text>
+        ))}
+      </g>
+      <g class="constellation-edges" aria-hidden="true">
+        {edgePaths.map((edge) => <path class="constellation-edge" data-edge-from={edge.from} data-edge-to={edge.to} data-kind={edge.kind} d={edge.d} />)}
+      </g>
+      <g class="constellation-nodes" aria-hidden="true">
+        {graph.nodes.map((node) => {
+          const pos = positions.get(node.id);
+          if (!pos) return null;
+          return (
+            <g class="constellation-node" data-node-id={node.id}>
+              <rect x={pos.x - 4} y={pos.y - 4} width="8" height="8" fill={pos.tone} />
+              <circle cx={pos.x} cy={pos.y} r="10" fill="transparent" />
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  </div>
+
+  {/* Accessible list mirror + working navigation. */}
+  <div class="constellation-list" data-constellation-list>
+    {[...grouped.entries()].sort((a, b) => a[0] - b[0]).map(([tier, list]) => (
+      <div>
+        <p class="constellation-list-tier" style="margin:0.6rem 0 0.3rem;">{TIER_LABEL[tier]}</p>
+        <ul class="constellation-list" role="list">
+          {list.map((node) => (
+            <li>
+              <button type="button" class="constellation-node-btn" data-node-id={node.id} aria-pressed="false" style={`--c-tone:${TONE[node.kind]}`}>
+                <span><span aria-hidden="true">{node.label}</span>{node.meta ? <span class="constellation-node-kind" style="display:block;">{node.meta}</span> : null}</span>
+                <span class="constellation-node-kind">{KIND_LABEL[node.kind]}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <div class="constellation-detail" data-constellation-detail hidden aria-live="polite"></div>
+
+  <script type="application/json" data-constellation-data set:html={embed} />
+</section>

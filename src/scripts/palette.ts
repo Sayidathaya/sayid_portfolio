@@ -137,6 +137,11 @@ if (dialog) {
       closePalette();
       return;
     }
+    if (item.hasAttribute("data-cmd-studio")) {
+      document.dispatchEvent(new CustomEvent("sra:studio-toggle"));
+      closePalette();
+      return;
+    }
 
     /* Chapter rows stay ordinary hash links. The site's global click handler
        sends them through the existing ScrollSmoother navigation. */
@@ -228,6 +233,12 @@ if (dialog) {
     if (item.hasAttribute("data-cmd-motion")) {
       event.preventDefault();
       motionButton?.click();
+      closePalette();
+      return;
+    }
+    if (item.hasAttribute("data-cmd-studio")) {
+      event.preventDefault();
+      document.dispatchEvent(new CustomEvent("sra:studio-toggle"));
       closePalette();
       return;
     }

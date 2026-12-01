@@ -1,0 +1,130 @@
+---
+/**
+ * SRA 3.5 — PROJECT ANATOMY / DECONSTRUCTION MODE.
+ *
+ * Additive layer on top of ProjectMultiverse / ProjectWorld. Existing
+ * project rendering is preserved; this adds a mode switch that lets visitors
+ * dissect a project. Every fact comes from real source data; missing
+ * information is marked "not documented", never invented. Links to real
+ * repositories / demos / detail routes only.
+ */
+import type { PortfolioProject } from "../types/portfolio";
+
+interface Props {
+  project: PortfolioProject;
+}
+
+const { project } = Astro.props;
+const hasNotes = Boolean(project.notes?.trim());
+const hasLinks = Boolean(project.repositoryUrl || project.demoUrl);
+const hasWorld = Boolean(project.world);
+const key = `anatomy-${project.slug}`;
+
+const modes = [
+  { id: "surface", label: "Surface", hint: "Final result" },
+  { id: "blueprint", label: "Blueprint", hint: "Structure & stack" },
+  { id: "process", label: "Process", hint: "Decisions & notes" },
+  { id: "evidence", label: "Evidence", hint: "Artifacts & links" },
+] as const;
+---
+
+<section class="anatomy" data-anatomy aria-label={`${project.title} — project anatomy`}>
+  <div class="anatomy-bar">
+    <p class="anatomy-label">Anatomy // dissect this project</p>
+  </div>
+  <ul class="anatomy-tabs" role="tablist" aria-label="Anatomy mode" data-anatomy-tabs>
+    {modes.map((mode, index) => (
+      <li role="presentation">
+        <button
+          type="button"
+          role="tab"
+          id={`${key}-tab-${mode.id}`}
+          class="anatomy-tab"
+          data-anatomy-tab={mode.id}
+          aria-controls={`${key}-panel-${mode.id}`}
+          aria-selected={index === 0 ? "true" : "false"}
+          aria-pressed={index === 0 ? "true" : "false"}
+          tabindex={index === 0 ? 0 : -1}
+        >
+          {mode.label}
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  {/* SURFACE */}
+  <div
+    class="anatomy-panel"
+    role="tabpanel"
+    id={`${key}-panel-surface`}
+    aria-labelledby={`${key}-tab-surface`}
+    data-anatomy-panel="surface"
+  >
+    <h4>Surface — the final result</h4>
+    <p>{project.description}</p>
+    <dl class="anatomy-grid">
+      <div class="anatomy-cell"><dt>Year</dt><dd>{project.year}</dd></div>
+      <div class="anatomy-cell"><dt>Role</dt><dd>{project.role}</dd></div>
+    </dl>
+    <ul class="anatomy-tags" aria-label="Technologies">
+      {project.technologies.map((tech) => <li>{tech}</li>)}
+    </ul>
+  </div>
+
+  {/* BLUEPRINT */}
+  <div
+    class="anatomy-panel"
+    role="tabpanel"
+    id={`${key}-panel-blueprint`}
+    aria-labelledby={`${key}-tab-blueprint`}
+    data-anatomy-panel="blueprint"
+    hidden
+  >
+    <h4>Blueprint — system structure</h4>
+    <p>
+      Technologies: {project.technologies.join(", ") || "not documented"}.
+      {hasWorld && project.world ? ` World art direction: ${project.world.variant} / ${project.world.tone} / ${project.world.accent}.` : ""}
+    </p>
+    <p class="anatomy-note">
+      Detailed architecture diagrams are not in source data
+      {hasNotes ? "; see Process notes and the real repository for more." : "."}
+    </p>
+    {project.repositoryUrl && <p class="anatomy-note">Repository: <a href={project.repositoryUrl}>{project.repositoryUrl}</a></p>}
+  </div>
+
+  {/* PROCESS */}
+  <div
+    class="anatomy-panel"
+    role="tabpanel"
+    id={`${key}-panel-process`}
+    aria-labelledby={`${key}-tab-process`}
+    data-anatomy-panel="process"
+    hidden
+  >
+    <h4>Process — decisions & problem-solving</h4>
+    {hasNotes ? <p>{project.notes}</p> : <p class="anatomy-note">No documented process notes in source. Not invented.</p>}
+    <p class="anatomy-note">Role: {project.role}. Year: {project.year}.</p>
+  </div>
+
+  {/* EVIDENCE */}
+  <div
+    class="anatomy-panel"
+    role="tabpanel"
+    id={`${key}-panel-evidence`}
+    aria-labelledby={`${key}-tab-evidence`}
+    data-anatomy-panel="evidence"
+    hidden
+  >
+    <h4>Evidence — artifacts</h4>
+    <ul class="anatomy-tags" aria-label="Technologies">
+      {project.technologies.map((tech) => <li>{tech}</li>)}
+    </ul>
+    <div class="anatomy-links">
+      {project.demoUrl && <a href={project.demoUrl}>Live demo ↗</a>}
+      {project.repositoryUrl && <a href={project.repositoryUrl}>Repository ↗</a>}
+      <a href={`/projects/${project.slug}`}>Full project page →</a>
+    </div>
+    {!hasLinks && <p class="anatomy-note">No live demo or repository link in source.</p>}
+    {hasNotes && <p class="anatomy-note">{project.notes}</p>}
+  </div>
+</section>

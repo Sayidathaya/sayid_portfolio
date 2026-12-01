@@ -1,0 +1,39 @@
+---
+/**
+ * SRA 3.5 — SURPRISE ARCHIVE.
+ *
+ * Optional discovery: pick a real available entry, show an editorial preview
+ * with name + context, link to full content, allow "discover another".
+ * No fake/placeholder content; no auto-navigation without showing the pick.
+ */
+interface SurpriseItem {
+  kind: string;
+  name: string;
+  context: string;
+  href: string;
+  hrefLabel: string;
+}
+
+interface Props {
+  items: SurpriseItem[];
+}
+
+const { items } = Astro.props;
+const count = items.length;
+const embed = JSON.stringify(items);
+---
+
+<section class="surprise" data-surprise aria-labelledby="surprise-title">
+  <h3 id="surprise-title" class="sr-only">Surprise Archive — SURPRISE ME</h3>
+  <button type="button" class="router-toggle surprise-trigger" data-surprise-trigger aria-expanded="false" aria-controls="surprise-card">
+    <i aria-hidden="true"></i>
+    SURPRISE ME — find an unexpected artifact
+  </button>
+  <p class="router-hint" style="margin-top:0.4rem;">
+    {count} real archive entr{count === 1 ? "y" : "ies"}; nothing fake, nothing auto-opens.
+  </p>
+
+  <article class="surprise-card" id="surprise-card" data-surprise-card hidden aria-live="polite"></article>
+
+  <script type="application/json" data-surprise-pool set:html={embed} />
+</section>

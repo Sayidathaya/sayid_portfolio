@@ -1,0 +1,26 @@
+---
+/**
+ * PIXEL MARGINALIA — handcrafted editorial annotation.
+ * Content inside must add real, useful context. No filler copy.
+ */
+interface Props {
+  tone?: "red" | "yellow" | "blue" | "purple";
+  /** Rendered as a callout pill instead of a side note. */
+  callout?: boolean;
+}
+
+const { tone = "yellow", callout = false } = Astro.props;
+const toneClass = `pixel-note--${tone}`;
+---
+
+{
+  callout ? (
+    <span class="pixel-callout" data-marginalia>
+      <slot />
+    </span>
+  ) : (
+    <span class:list={["pixel-note", toneClass]} data-marginalia>
+      <slot />
+    </span>
+  )
+}

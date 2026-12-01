@@ -174,6 +174,7 @@ const familyName = nameParts.at(-1) ?? profile.name;
       <span class="fx-scan"></span>
     </div>
     <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
+    <span class="studio-scanline" aria-hidden="true"></span>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="hud" data-hud>
@@ -278,6 +279,16 @@ const familyName = nameParts.at(-1) ?? profile.name;
           </button>
           <button
             type="button"
+            class="studio-toggle"
+            data-studio-toggle
+            aria-pressed="false"
+            aria-label="SRA Studio View"
+            title="SRA // STUDIO VIEW (Ctrl/Cmd + Shift + S)"
+          >
+            SRA // STUDIO VIEW
+          </button>
+          <button
+            type="button"
             class="icon-btn menu-btn"
             data-menu-button
             aria-expanded="false"
@@ -298,28 +309,6 @@ const familyName = nameParts.at(-1) ?? profile.name;
 
         <footer class="console" aria-labelledby="footer-title">
       <div class="console-scene" aria-hidden="true">
-        <svg class="console-particles" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
-          <path
-            class="console-particles-line"
-            d="M40 200 L105 150 L165 185 L235 95 L300 130"
-            fill="none"
-          />
-          <g class="console-particles-node">
-            <rect x="36" y="196" width="8" height="8" />
-          </g>
-          <g class="console-particles-node">
-            <rect x="101" y="146" width="8" height="8" />
-          </g>
-          <g class="console-particles-node">
-            <rect x="161" y="181" width="8" height="8" />
-          </g>
-          <g class="console-particles-node">
-            <rect x="231" y="91" width="8" height="8" />
-          </g>
-          <g class="console-particles-node">
-            <rect x="296" y="126" width="8" height="8" />
-          </g>
-        </svg>
         <span class="console-stars"></span>
         <span class="console-sun"></span>
         <span class="console-skyline">
@@ -460,7 +449,7 @@ const familyName = nameParts.at(-1) ?? profile.name;
               </div>
             </dl>
             <p class="console-thanks">Thanks for playing.</p>
-            <p class="console-credits-foot">SRA · 3.0 / 2026</p>
+            <p class="console-credits-foot">SRA · 3.5 / 2026</p>
           </aside>
         </div>
 
@@ -503,7 +492,7 @@ const familyName = nameParts.at(-1) ?? profile.name;
       <span class="page-curtain-label">
         <i></i>
         Loading next chapter
-        <b>SRA // 3.0</b>
+        <b>SRA // 3.5</b>
       </span>
     </div>
 
@@ -597,6 +586,23 @@ const familyName = nameParts.at(-1) ?? profile.name;
           </li>
           <li role="presentation">
             <button
+              id="cmd-studio"
+              type="button"
+              class="cmd-item"
+              role="option"
+              tabindex="-1"
+              aria-selected="false"
+              data-cmd-item
+              data-cmd-studio
+              data-search="studio view blueprint grid annotations construction outlines pixel workstation"
+            >
+              <span class="cmd-item-no" aria-hidden="true">S</span>
+              <span class="cmd-item-name">SRA // STUDIO VIEW</span>
+              <span class="cmd-item-kind">VIEW</span>
+            </button>
+          </li>
+          <li role="presentation">
+            <button
               id="cmd-motion"
               type="button"
               class="cmd-item"
@@ -647,3 +653,4 @@ const familyName = nameParts.at(-1) ?? profile.name;
     </script>
   </body>
 </html>
+

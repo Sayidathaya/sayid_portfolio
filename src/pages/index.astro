@@ -7,6 +7,7 @@ import InteractiveToggleLanding from "../components/InteractiveToggleLanding.ast
 import IntroSequence from "../components/IntroSequence.astro";
 import PixelArt from "../components/PixelArt.astro";
 import PixelBadge from "../components/PixelBadge.astro";
+import PixelMarginalia from "../components/PixelMarginalia.astro";
 import PixelBlade from "../components/PixelBlade.astro";
 import PixelIcon from "../components/PixelIcon.astro";
 import PixelSigil from "../components/PixelSigil.astro";
@@ -18,6 +19,10 @@ import SceneSeam from "../components/SceneSeam.astro";
 import Seal from "../components/Seal.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import SkillMatrix from "../components/SkillMatrix.astro";
+import SurpriseArchive from "../components/SurpriseArchive.astro";
+import VisitorIntentRouter from "../components/VisitorIntentRouter.astro";
+import ProofOfWorkConstellation from "../components/ProofOfWorkConstellation.astro";
+import { buildConstellation } from "../data/constellation";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type {
   Certificate,
@@ -64,8 +69,40 @@ const givenName = nameParts.slice(0, -1).join(" ");
 const familyName = nameParts.at(-1) ?? profile.name;
 const featured = projects.filter((project) => project.featured);
 const hasLinks = profile.links.length > 0;
+
+const constellation = buildConstellation({
+  skills,
+  experience,
+  projects,
+  certificates,
+  certificateGroups,
+});
 const highlights = profile.highlights.length;
 const skillCount = skills.reduce((total, group) => total + group.items.length, 0);
+
+const surprisePool = [
+  ...projects.map((p) => ({
+    kind: "Project",
+    name: p.title,
+    context: `${p.role} · ${p.year}. ${p.description}`,
+    href: `/projects/${p.slug}`,
+    hrefLabel: "Open project",
+  })),
+  ...certificates.map((c) => ({
+    kind: "Certificate",
+    name: c.title,
+    context: `${c.issuer} · ${c.date}`,
+    href: c.verifyUrl ?? c.file,
+    hrefLabel: "Open document",
+  })),
+  ...fieldCaptures.map((c) => ({
+    kind: "Field capture",
+    name: c.caption || c.alt,
+    context: c.meta,
+    href: "#field-captures",
+    hrefLabel: "See in archive",
+  })),
+];
 
 /* The Builder / Creator switch is a lens over existing collections, never a
    second content source. Each class reads the real skill groups and roles. */
@@ -284,7 +321,7 @@ const ticker = [
 
     <div class="shell hero-shell">
       <div class="hero-chrome">
-        <span>PLAYER 01 // SRA 3.0</span>
+        <span>PLAYER 01 // SRA 3.5</span>
         <span class="hero-chrome-mid">PORTFOLIO // SAYID RAFI A'THAYA</span>
         <span>STATUS <i class="signal-pip" aria-hidden="true"></i> ONLINE</span>
       </div>
@@ -313,6 +350,7 @@ const ticker = [
 
           <p class="hero-tagline">{profile.tagline}</p>
           <p class="hero-intro">{profile.intro}</p>
+          <PixelMarginalia tone="yellow" callout>{`${count(totalCertificates)} verified credentials · ${count(skillCount)} skills · ${count(featured.length)} featured projects`}</PixelMarginalia>
 
           <div class="hero-commands" role="group" aria-label="Quick links">
             <a class="px-btn px-btn--start" href="#about">
@@ -332,7 +370,13 @@ const ticker = [
               <PixelIcon name="mail" />
               <span>Contact</span>
             </a>
+            <a class="hero-quicklink" href="/brief/">
+              <PixelIcon name="file" />
+              <span>Recruiter brief</span>
+            </a>
           </div>
+
+          <VisitorIntentRouter />
 
           <dl class="hero-stats">
             <div><dt>Zones</dt><dd>07</dd></div>
@@ -744,6 +788,13 @@ const ticker = [
     </div>
   </section>
 
+  <section id="constellation" class="sec sec-constellation" aria-labelledby="constellation-title" data-zone="inventory">
+    <SceneAtmosphere scene="skills" tone="inventory" />
+    <div class="shell">
+      <ProofOfWorkConstellation graph={constellation} />
+    </div>
+  </section>
+
   <SceneSeam label="ZONE 05 // FEATURED PROJECTS" tone="vault" />
 
   <section id="projects" class="sec sec-multiverse" aria-labelledby="projects-title" data-zone="vault">
@@ -988,7 +1039,7 @@ const ticker = [
 
       {
         captures.length > 0 && (
-          <div class="field-captures-wrap">
+          <div class="field-captures-wrap" id="field-captures">
             <span class="capture-flash" aria-hidden="true"></span>
             <div class="field-captures-head" data-reveal>
               <div>
@@ -1203,6 +1254,12 @@ const ticker = [
     </div>
   </section>
 
+  <section id="surprise" class="sec sec-surprise" aria-labelledby="surprise-title" data-zone="comms">
+    <div class="shell">
+      <SurpriseArchive items={surprisePool} />
+    </div>
+  </section>
+
   <SceneSeam label="END OF DOSSIER // THANKS FOR VISITING" tone="end" />
 
   <dialog class="cert-modal" data-cert-modal slot="overlays" aria-label="Certificate preview lightbox">
@@ -1289,3 +1346,4 @@ const ticker = [
     color: var(--color-accent-red-ink);
   }
 </style>
+

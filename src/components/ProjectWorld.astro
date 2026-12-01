@@ -10,6 +10,7 @@ import {
 import PixelBadge from "./PixelBadge.astro";
 import PixelIcon from "./PixelIcon.astro";
 import ProjectArt from "./ProjectArt.astro";
+import ProjectAnatomy from "./ProjectAnatomy.astro";
 
 interface Props {
   project: PortfolioProject;
@@ -161,5 +162,7 @@ const directionStyle = worldStyle(direction);
       <span>{project.technologies.length} {techLabel}</span>
       <span>{project.year}</span>
     </p>
+
+    <ProjectAnatomy project={project} />
   </div>
 </article>

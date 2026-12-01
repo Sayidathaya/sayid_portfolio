@@ -694,55 +694,6 @@
         var(--scene-city) 67% 100%
       );
   }
-  /* Phase 09 — Pixel Particle Observatory: finale particle constellation.
-     Pure SVG geometry + CSS animation; no WebGL, no second render path. The
-     ignition is scene-keyed (finale) so the contact → finale transition is the
-     moment the particles draw in. Calm / reduced motion are absorbed by the
-     shared site-wide motion contract in `global.css`. */
-  .console-particles {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-  }
-  .console-particles-line {
-    fill: none;
-    stroke: var(--color-accent-yellow);
-    stroke-width: 3;
-    stroke-linecap: square;
-    stroke-linejoin: round;
-    stroke-dasharray: 620;
-    stroke-dashoffset: 620;
-    opacity: 0;
-  }
-  html[data-scene="footer"] .console-particles-line {
-    animation: console-particle-draw 2s steps(10, end) forwards;
-  }
-  @keyframes console-particle-draw {
-    to {
-      stroke-dashoffset: 0;
-      opacity: 1;
-    }
-  }
-  .console-particles-node rect {
-    fill: var(--color-accent-yellow);
-  }
-  html[data-scene="footer"] .console-particles-node {
-    animation: console-particle-pulse 2.6s ease-in-out infinite;
-  }
-  @keyframes console-particle-pulse {
-    0%,
-    100% {
-      opacity: 0.55;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-
   /* Mission-complete CRT sweep. ScrollTrigger writes its transform/opacity;
      the rules below only author the bar's appearance. */
   .console-scanline {
