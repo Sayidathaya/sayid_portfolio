@@ -328,6 +328,9 @@
   /* Accessible list mirror of the visual map. */
   .constellation-list { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
   .constellation-list-tier { margin: 0.4rem 0 0; color: var(--color-accent-yellow-ink); font-family: var(--font-pixel); font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .constellation-index { margin-top: 0.6rem; border-top: 1px dashed var(--color-border); padding-top: 0.5rem; }
+  .constellation-index-summary { cursor: pointer; color: var(--color-muted); font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.03em; }
+  .constellation-index-summary:hover, .constellation-index-summary:focus-visible { color: var(--color-foreground); }
   .constellation-node-btn {
     display: flex;
     align-items: center;
@@ -460,6 +463,14 @@ html[data-studio="true"] .studio-scanline { display: block; }
 .studio-toggle:hover, .studio-toggle:focus-visible { border-color: var(--color-accent-purple); background: color-mix(in srgb, var(--color-accent-purple) 12%, transparent); }
 .studio-toggle:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 html[data-studio="true"] .studio-toggle { color: var(--color-accent-yellow); border-color: var(--color-accent-purple); }
+/* SRA 3.6 — compact, not oversized; active state clear + exit accessible. */
+.studio-toggle.compact {
+  min-height: 2.4rem;
+  padding: 0.4rem 0.55rem;
+  font-size: clamp(0.42rem, 0.7vw, 0.52rem);
+  letter-spacing: 0.08em;
+}
+.studio-toggle[data-active="true"]::after { content: "·ON"; color: var(--color-accent-yellow); }
 
 /* ========================================================================== */
 /* SURPRISE ARCHIVE                                                           */
@@ -467,6 +478,8 @@ html[data-studio="true"] .studio-toggle { color: var(--color-accent-yellow); bor
 
 @layer components {
   .surprise { margin-top: clamp(1.5rem, 4vw, 2.5rem); }
+  .surprise-postscript .surprise { margin-top: 1.2rem; }
+  .surprise-postscript { border-top: 1px dashed var(--color-border); padding-top: 0.8rem; }
   .surprise-trigger { /* uses .router-toggle styling */ }
   .surprise-card {
     margin-top: 0.8rem;
@@ -487,28 +500,18 @@ html[data-studio="true"] .studio-toggle { color: var(--color-accent-yellow); bor
 }
 
 /* ========================================================================== */
-/* SRA 3.5 — HERO ART DIRECTION (additive; preserves existing structure)      */
+/* SRA 3.6 — hero restraint (do not re-add noise; keep existing hero intact) */
 /* ========================================================================== */
 
 @layer components {
   #top .game-title { text-wrap: balance; }
   #top .game-title-line { display: block; }
-  #top .game-title-line--accent { margin-left: clamp(-0.4rem, -1.5vw, -1.5rem); }
-  #top .game-title-line--accent {
-    text-shadow:
-      2px 2px 0 var(--color-accent-blue),
-      -2px -2px 0 var(--color-accent-red),
-      4px 4px 0 rgb(5 5 7 / 0.6);
-  }
-  :root[data-theme="light"] #top .game-title-line--accent {
-    text-shadow:
-      2px 2px 0 var(--color-accent-blue),
-      -2px -2px 0 var(--color-accent-red),
-      4px 4px 0 rgb(10 10 13 / 0.18);
-  }
-  #top .hero-eyebrow { gap: 0.55rem 0.75rem; }
-  #top .pixel-callout { margin: 0.2rem 0 0; }
 
   html[data-studio="true"] #top .hero-core,
   html[data-studio="true"] #top .hero-monitor { outline: 1px dashed color-mix(in srgb, var(--color-accent-purple) 45%, transparent); }
+
+  /* Background noise restraint: Micro Slats stays the single base; quieter
+     scanline / grain / no redundant grid layers over readable text. */
+  .fx-grain { opacity: 0.018 !important; }
+  .fx-scan { opacity: 0.045 !important; }
 }

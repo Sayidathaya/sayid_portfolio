@@ -1,5 +1,5 @@
 ---
-import type { ChromaticTone, Profile, SkillGroup } from "../types/portfolio";
+import type { Profile, SkillGroup } from "../types/portfolio";
 import PixelIcon from "./PixelIcon.astro";
 import SceneAtmosphere from "./SceneAtmosphere.astro";
 
@@ -12,36 +12,17 @@ interface Props {
   captureCount: number;
 }
 
-const { profile, groups, roleCount, projectCount, certificateCount, captureCount } = Astro.props;
+const { profile, groups } = Astro.props;
 
-const fallbackTones: ChromaticTone[] = ["blue", "red", "purple"];
-const fallbackCodes = ["B-01", "R-02", "H-03"];
-
-/* Authored design copy, not a quotation. Each card is still anchored to a real
-   skill group in the collection; the sample list comes straight from the file. */
-const mantras: Record<string, string> = {
-  build: "Interfaces that hold up.",
-  data: "Data that answers back.",
-  voice: "Rooms that listen.",
-};
-
-const modes = groups.slice(0, 3).map((group, index) => ({
-  group,
-  code: fallbackCodes[index] ?? `M-0${index + 1}`,
-  tone: group.tone ?? fallbackTones[index % fallbackTones.length] ?? "blue",
-  mantra: mantras[group.id] ?? `${group.label} in practice.`,
-  sample: group.items.slice(0, 3).join(" / "),
-  count: String(group.items.length).padStart(2, "0"),
-}));
-
-const count = (value: number): string => String(value).padStart(2, "0");
+/* SRA 3.6 — no repeated BUILD/DATA/VOICE inventory here; SkillMatrix owns
+   skill exploration. Keep a compact link through to the real skills. */
 
 const marquee = [
   "Player manifesto",
   "Build it clear",
   "Read it closely",
   "Leave a record",
-  "SRA 3.5",
+  "SRA 3.6",
   "Living pixel universe",
 ];
 ---
@@ -65,7 +46,7 @@ const marquee = [
         Intermission // Player manifesto
       </p>
       <p class="manifesto-bar-note">Between the dossier and the journey</p>
-      <p class="manifesto-bar-build">SRA 3.5 // The unexpected pixel experience</p>
+      <p class="manifesto-bar-build">SRA 3.6 // The refined pixel experience</p>
     </header>
 
     <div class="manifesto-stage">
@@ -101,57 +82,17 @@ const marquee = [
         </div>
       </div>
 
-      <ol class="manifesto-modes" aria-label="Operating modes">
-        {
-          modes.map(({ group, code, tone, mantra, sample, count: groupCount }, index) => (
-            <li class="manifesto-mode" data-tone={tone}>
-              <a class="manifesto-mode__link" href="#skills" data-reveal style={`--d:${120 + index * 70}ms`}>
-                <span class="manifesto-mode__top">
-                  <span class="manifesto-mode__code" aria-hidden="true">{code}</span>
-                  <span class="manifesto-mode__index" aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </span>
-                <span class="manifesto-mode__label">{group.label}</span>
-                <span class="manifesto-mode__mantra">{mantra}</span>
-                <span class="manifesto-mode__sample">{sample}</span>
-                <span class="manifesto-mode__foot">
-                  <span>{groupCount} catalogued</span>
-                  <span aria-hidden="true">→</span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
+      <p class="manifesto-modes-compact" data-reveal style="--d:150ms" aria-label="Operating modes">
+        <span>Operating modes:</span>
+        {groups.map((group, index) => (
+          <>
+            {index > 0 && <span aria-hidden="true"> · </span>}
+            <a href="#skills" class="manifesto-mode-chip">{group.label}</a>
+          </>
+        ))}
+        <a class="manifesto-link" href="#skills">Inspect skills →</a>
+      </p>
     </div>
-
-    <dl class="manifesto-record" data-reveal style="--d:220ms">
-      <div>
-        <dt>Player</dt>
-        <dd>{profile.name}</dd>
-      </div>
-      <div>
-        <dt>Roles filed</dt>
-        <dd>{count(roleCount)}</dd>
-      </div>
-      <div>
-        <dt>Worlds charted</dt>
-        <dd>{count(projectCount)}</dd>
-      </div>
-      <div>
-        <dt>Credentials</dt>
-        <dd>{count(certificateCount)}</dd>
-      </div>
-      <div>
-        <dt>Fields captured</dt>
-        <dd>{count(captureCount)}</dd>
-      </div>
-      <div class="manifesto-record__note">
-        <dt>Status</dt>
-        <dd>{profile.availability}</dd>
-      </div>
-    </dl>
   </div>
 
   <div class="manifesto-marquee" aria-hidden="true">

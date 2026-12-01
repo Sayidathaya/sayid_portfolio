@@ -9,7 +9,7 @@ function setStudio(on: boolean, persist = true): void {
   document.documentElement.dataset.studio = String(on);
   for (const btn of document.querySelectorAll<HTMLElement>("[data-studio-toggle]")) {
     btn.setAttribute("aria-pressed", String(on));
-    btn.textContent = on ? "Exit SRA // STUDIO" : "SRA // STUDIO VIEW";
+    btn.setAttribute("data-active", String(on));
   }
   if (persist) {
     try {

@@ -136,24 +136,28 @@ const embed = JSON.stringify(graph);
     </svg>
   </div>
 
-  {/* Accessible list mirror + working navigation. */}
-  <div class="constellation-list" data-constellation-list>
-    {[...grouped.entries()].sort((a, b) => a[0] - b[0]).map(([tier, list]) => (
-      <div>
-        <p class="constellation-list-tier" style="margin:0.6rem 0 0.3rem;">{TIER_LABEL[tier]}</p>
-        <ul class="constellation-list" role="list">
-          {list.map((node) => (
-            <li>
-              <button type="button" class="constellation-node-btn" data-node-id={node.id} aria-pressed="false" style={`--c-tone:${TONE[node.kind]}`}>
-                <span><span aria-hidden="true">{node.label}</span>{node.meta ? <span class="constellation-node-kind" style="display:block;">{node.meta}</span> : null}</span>
-                <span class="constellation-node-kind">{KIND_LABEL[node.kind]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
-  </div>
+  {/* Accessible index — collapsed so it doesn't become a huge visible dump;
+      same semantic list + keyboard for all users. */}
+  <details class="constellation-index">
+    <summary class="constellation-index-summary">Browse all evidence</summary>
+    <div class="constellation-list" data-constellation-list>
+      {[...grouped.entries()].sort((a, b) => a[0] - b[0]).map(([tier, list]) => (
+        <div>
+          <p class="constellation-list-tier" style="margin:0.6rem 0 0.3rem;">{TIER_LABEL[tier]}</p>
+          <ul class="constellation-list" role="list">
+            {list.map((node) => (
+              <li>
+                <button type="button" class="constellation-node-btn" data-node-id={node.id} aria-pressed="false" style={`--c-tone:${TONE[node.kind]}`}>
+                  <span><span aria-hidden="true">{node.label}</span>{node.meta ? <span class="constellation-node-kind" style="display:block;">{node.meta}</span> : null}</span>
+                  <span class="constellation-node-kind">{KIND_LABEL[node.kind]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </details>
 
   <div class="constellation-detail" data-constellation-detail hidden aria-live="polite"></div>
 
