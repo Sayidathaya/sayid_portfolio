@@ -963,6 +963,28 @@ if (skillMatrix) {
     });
   }
 
+  /* The Player Manifesto operating console hands off a real group and skill
+     through a custom event; the matrix remains the only selection controller. */
+  window.addEventListener("sra:skill-group", (event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const detail = event.detail as { group?: string; skill?: string } | null;
+    if (!detail) return;
+    const group = detail.group ?? "";
+    const skill = detail.skill ?? "";
+    const target =
+      (skill
+        ? buttons.find(
+            (button) =>
+              button.dataset.skillName === skill &&
+              (!group || button.dataset.skillGroup === group),
+          )
+        : undefined) ??
+      (group ? buttons.find((button) => button.dataset.skillGroup === group) : undefined);
+    const name = target?.dataset.skillName;
+    if (!name) return;
+    selectSkillByName(name, true);
+  });
+
   /* Left/right mirrors the visible stepper, but only while an up/down action
      cannot be confused with page scrolling. The focused node follows along. */
   skillMatrix.addEventListener("keydown", (event) => {

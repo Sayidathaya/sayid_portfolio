@@ -54,11 +54,10 @@ export function initHeroCinematic(): Disposer | null {
 
   const build = (): void => {
     if (isCalmMotion()) return;
-    if (ScrollTrigger.isTouch === 1) {
-      /* The scroll-driven camera is a precision-pointer cinematic: it pushes
-         the hero world, copy, monitor and ticker while the reader scrolls.
-         Touch devices keep the authored title-screen presentation instead, so
-         native touch scrolling never drags or fades the hero copy mid-read. */
+    const smartphone = (): boolean => window.matchMedia("(max-width: 47.99rem)").matches;
+    if (ScrollTrigger.isTouch === 1 && !smartphone()) {
+      /* Tablet touch keeps the authored title-screen presentation; smartphones
+         use the lighter, static vertical handoff below in the same controller. */
       clearMotionStyles(
         [world, shell, copy, visual, ticker, coreRig, coreNav].filter(Boolean) as Element[],
       );
@@ -71,6 +70,8 @@ export function initHeroCinematic(): Disposer | null {
         worldScale: number;
         shellRotate: number;
         shellScale: number;
+        shellY?: number;
+        animateCore?: boolean;
         coreY: number;
         coreScale: number;
         copyY: number;
@@ -101,7 +102,9 @@ export function initHeroCinematic(): Disposer | null {
           );
         }
 
-        for (const target of [coreRig, coreNav]) {
+        const coreTargets: Array<Element | null> =
+          distance.animateCore === false ? [] : [coreRig, coreNav];
+        for (const target of coreTargets) {
           if (!target) continue;
           timeline.fromTo(
             target,
@@ -123,7 +126,7 @@ export function initHeroCinematic(): Disposer | null {
             {
               rotate: distance.shellRotate,
               scale: distance.shellScale,
-              yPercent: 3,
+              yPercent: distance.shellY ?? 3,
               duration: 1,
               ease: "none",
             },
@@ -183,6 +186,7 @@ export function initHeroCinematic(): Disposer | null {
           worldScale: 1.04,
           shellRotate: 0.6,
           shellScale: 0.982,
+          shellY: 3,
           coreY: -4,
           coreScale: 1.035,
           copyY: -16,
@@ -195,12 +199,33 @@ export function initHeroCinematic(): Disposer | null {
         });
       });
 
-      media.add("(max-width: 63.99rem)", () => {
+      media.add("(max-width: 47.99rem)", () => {
+        makeTimeline({
+          worldY: 2,
+          worldScale: 1.005,
+          shellRotate: 0,
+          shellScale: 1,
+          shellY: 0,
+          animateCore: false,
+          coreY: 0,
+          coreScale: 1,
+          copyY: -4,
+          copyAlpha: 0.96,
+          visualY: -4,
+          visualScale: 0.99,
+          visualAlpha: 0.98,
+          tickerY: -12,
+          tickerAlpha: 0.9,
+        });
+      });
+
+      media.add("(min-width: 48rem) and (max-width: 63.99rem)", () => {
         makeTimeline({
           worldY: 4,
           worldScale: 1.02,
           shellRotate: 0.25,
           shellScale: 0.992,
+          shellY: 3,
           coreY: -2,
           coreScale: 1.02,
           copyY: -8,
@@ -256,6 +281,7 @@ export function pushCoreModule(duration = 1.1): void {
   const nav = hero?.querySelector<HTMLElement>(".hero-core-nav");
   if (!rig || !nav) return;
   if (isCalmMotion()) return;
+  if (window.matchMedia("(max-width: 47.99rem)").matches) return;
 
   const desktop = window.matchMedia("(min-width: 64rem)").matches;
   const coreY = desktop ? -6 : -4;

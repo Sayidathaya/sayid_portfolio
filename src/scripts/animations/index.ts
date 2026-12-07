@@ -10,6 +10,7 @@ import { initSceneDirector } from "./journey/scene-director";
 import { initLanding } from "./landing/landing";
 import { initVisitorRouter } from "./router";
 import { initConstellation } from "./constellation";
+import { initOperatingConsole } from "./operating-console";
 import { initProjectAnatomy } from "./anatomy";
 import { initStudio } from "./studio";
 import { initSurpriseArchive } from "./surprise";
@@ -80,6 +81,7 @@ const start = (): void => {
   attempt("identity scanner", initIdentityScanner);
   attempt("visitor intent router", initVisitorRouter);
   attempt("proof-of-work constellation", initConstellation);
+  attempt("manifesto operating console", initOperatingConsole);
   attempt("project anatomy", initProjectAnatomy);
   attempt("studio view", initStudio);
   attempt("surprise archive", initSurpriseArchive);

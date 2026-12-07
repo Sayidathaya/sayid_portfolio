@@ -1,165 +1,359 @@
 ---
 /**
- * SRA 3.5 — PROOF-OF-WORK CONSTELLATION.
+ * SRA 3.7 — PROOF-OF-WORK CONSTELLATION.
  *
- * An interactive pixel/knowledge network built from REAL portfolio data.
- * Every edge is supported by real source content (no invented connections;
- * validated at build time in `src/data/constellation.ts`). All real content
- * and navigation remains accessible HTML; the SVG map is a visual layer.
+ * A playable evidence explorer built from REAL portfolio data. Every edge is
+ * supported by real source content (validated at build time in
+ * `src/data/constellation.ts`). The visible SVG is the edge field; the nodes
+ * themselves are semantic HTML buttons aligned to the deterministic layout, so
+ * hover, focus, touch and keyboard all operate the actual graph.
  */
 import { KIND_LABEL } from "../data/constellation";
-import type { ConstellationGraph, ConstellationNodeKind } from "../data/constellation";
+import type { ConstellationGraph } from "../data/constellation";
+import {
+  CATEGORY_LABEL,
+  CATEGORY_ORDER,
+  CATEGORY_TONE,
+  categoryOf,
+  layoutConstellation,
+} from "../data/constellation-layout";
+import type { ConstellationCategory } from "../data/constellation-layout";
 
 interface Props {
   graph: ConstellationGraph;
 }
 
 const { graph } = Astro.props;
+const layout = layoutConstellation(graph);
 
-const TIER: Record<ConstellationNodeKind, number> = {
-  "skill-group": 0,
-  skill: 0,
-  experience: 1,
-  project: 2,
-  certificate: 3,
-  "certificate-group": 3,
-  documentation: 4,
-};
-const TIER_LABEL = ["Skills", "Experience", "Projects", "Certificates", "Documentation"];
-
-const W = 1000;
-const H = 560;
-const tierCount = TIER_LABEL.length;
-
-const byTier = new Map<number, typeof graph.nodes>();
+const countsByCategory = new Map<ConstellationCategory, number>(
+  CATEGORY_ORDER.map((category): [ConstellationCategory, number] => [category, 0]),
+);
 for (const node of graph.nodes) {
-  const tier = TIER[node.kind];
-  const list = byTier.get(tier) ?? [];
-  list.push(node);
-  byTier.set(tier, list);
+  const category = categoryOf(node.kind);
+  countsByCategory.set(category, (countsByCategory.get(category) ?? 0) + 1);
 }
 
-const positions = new Map<string, { x: number; y: number; tone: string }>();
-const TONE: Record<ConstellationNodeKind, string> = {
-  "skill-group": "var(--color-accent-blue)",
-  skill: "var(--color-accent-purple)",
-  experience: "var(--color-accent-red)",
-  project: "var(--color-accent-yellow)",
-  certificate: "var(--color-accent-blue)",
-  "certificate-group": "var(--color-accent-purple)",
-  documentation: "var(--color-muted)",
-};
+const seed =
+  graph.nodes.find((node) => node.kind === "skill" && node.label === "JavaScript") ??
+  graph.nodes.find((node) => node.kind === "skill") ??
+  graph.nodes[0];
 
-const pad = 56;
-const colX = (tier: number): number => pad + (tier * (W - pad * 2)) / (tierCount - 1);
-for (const [tier, list] of byTier) {
-  const count = list.length || 1;
-  list.forEach((node, index) => {
-    const y = pad + ((index + 0.5) / count) * (H - pad * 2);
-    positions.set(node.id, { x: colX(tier), y, tone: TONE[node.kind] });
-  });
-}
+const mobileNodes = [...layout.nodes].sort((a, b) => {
+  const categoryDelta =
+    CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category);
+  if (categoryDelta !== 0) return categoryDelta;
+  if (a.alwaysLabel !== b.alwaysLabel) return a.alwaysLabel ? -1 : 1;
+  return a.node.label.localeCompare(b.node.label);
+});
 
-const edgePaths: Array<{ d: string; kind: string; from: string; to: string }> = [];
-for (const edge of graph.edges) {
-  const a = positions.get(edge.from);
-  const b = positions.get(edge.to);
-  if (!a || !b) continue;
-  const midX = (a.x + b.x) / 2;
-  const d = `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} C ${midX.toFixed(1)} ${a.y.toFixed(1)}, ${midX.toFixed(1)} ${b.y.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-  edgePaths.push({ d, kind: edge.kind, from: edge.from, to: edge.to });
-}
-
-// Group accessible list by tier.
-const grouped = new Map<number, typeof graph.nodes>();
-for (const node of graph.nodes) {
-  const tier = TIER[node.kind];
-  const list = grouped.get(tier) ?? [];
-  list.push(node);
-  grouped.set(tier, list);
-}
-
-const edgeCounts = { total: graph.edges.length } as const;
 const embed = JSON.stringify(graph);
+const edgeCount = graph.edges.length;
+const nodeCount = graph.nodes.length;
 ---
 
 <section class="constellation" data-constellation aria-labelledby="constellation-title">
-  <header>
-    <p class="pixel-callout" style="--note-tone: var(--color-accent-purple)" aria-hidden="true">PROOF-OF-WORK</p>
-    <h2 id="constellation-title" class="section-title" style="font-size:clamp(1.4rem,3.4vw,2.4rem);margin:0.4rem 0 0;">
-      Constellation
-    </h2>
-    <p class="router-hint" style="margin-top:0.4rem;max-width:62ch;">
-      What Sayid knows → has done → built → evidenced. Select a node to trace real
-      connections; only relationships provable from source data are shown. No
-      invented links, no fake scores.
+  <header class="constellation-head">
+    <div>
+      <p
+        class="pixel-callout"
+        style="--note-tone: var(--color-accent-purple)"
+        aria-hidden="true"
+      >
+        PROOF-OF-WORK
+      </p>
+      <h2 id="constellation-title" class="section-title">Constellation</h2>
+      <p class="router-hint constellation-lede">
+        What Sayid knows → has done → built → evidenced. Select any node to trace the
+        source-supported relationship; no invented links, no fake scores.
+      </p>
+    </div>
+    <p class="constellation-counts" aria-hidden="true">
+      <b>{nodeCount}</b> real nodes
+      <span>/</span>
+      <b>{edgeCount}</b> evidence links
     </p>
   </header>
 
-  <ul class="constellation-legend" aria-label="Legend">
-    {TIER_LABEL.map((label, tier) => <li><i style={`background:${["var(--color-accent-purple)","var(--color-accent-red)","var(--color-accent-yellow)","var(--color-accent-blue)","var(--color-muted)"][tier]}`}></i>{label}</li>)}
-    <li><i style="background:var(--color-accent-purple)"></i>uses skill</li>
-    <li><i style="background:var(--color-accent-yellow)"></i>documented</li>
-  </ul>
+  <div class="constellation-toolbar">
+    <div class="constellation-search-wrap">
+      <label class="sr-only" for="constellation-search">Search the evidence graph</label>
+      <span class="constellation-search-glyph" aria-hidden="true">⌕</span>
+      <input
+        id="constellation-search"
+        class="constellation-search"
+        type="search"
+        placeholder="Search skills, projects, certificates, evidence…"
+        autocomplete="off"
+        spellcheck="false"
+        data-constellation-search
+      />
+      <button
+        type="button"
+        class="constellation-search-clear"
+        data-constellation-search-clear
+        aria-label="Clear evidence search"
+        hidden
+      >
+        ✕
+      </button>
+      <div class="constellation-results" data-constellation-results hidden></div>
+    </div>
 
-  <p class="router-hint" data-constellation-status aria-live="polite">
-    {graph.nodes.length} real nodes · {edgeCounts.total} evidence links. Select any node.
-  </p>
-
-  <div class="constellation-map">
-    <svg
-      class="constellation-svg"
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="Proof-of-work constellation map. An accessible list follows."
+    <div
+      class="constellation-filters"
+      role="group"
+      aria-label="Visible evidence categories"
+      data-constellation-filters
     >
-      <g aria-hidden="true">
-        {TIER_LABEL.map((label, tier) => (
-          <text x={colX(tier)} y={24} fill="var(--color-dim)" font-size="11" font-family="var(--font-pixel)" text-anchor="middle">{label.toUpperCase()}</text>
-        ))}
-      </g>
-      <g class="constellation-edges" aria-hidden="true">
-        {edgePaths.map((edge) => <path class="constellation-edge" data-edge-from={edge.from} data-edge-to={edge.to} data-kind={edge.kind} d={edge.d} />)}
-      </g>
-      <g class="constellation-nodes" aria-hidden="true">
-        {graph.nodes.map((node) => {
-          const pos = positions.get(node.id);
-          if (!pos) return null;
-          return (
-            <g class="constellation-node" data-node-id={node.id}>
-              <rect x={pos.x - 4} y={pos.y - 4} width="8" height="8" fill={pos.tone} />
-              <circle cx={pos.x} cy={pos.y} r="10" fill="transparent" />
-            </g>
-          );
-        })}
-      </g>
-    </svg>
+      {
+        CATEGORY_ORDER.map((category) => (
+          <button
+            type="button"
+            class="constellation-filter"
+            data-filter-category={category}
+            aria-pressed="true"
+            style={`--filter-tone:${CATEGORY_TONE[category]}`}
+          >
+            <i aria-hidden="true" />
+            {CATEGORY_LABEL[category]}
+            <b>{countsByCategory.get(category) ?? 0}</b>
+          </button>
+        ))
+      }
+      <button type="button" class="constellation-reset" data-constellation-reset>
+        Reset
+      </button>
+    </div>
+
+    <p class="constellation-status" data-constellation-status aria-live="polite">
+      Showing all {nodeCount} real nodes · {edgeCount} verified links. Select a node to inspect.
+    </p>
   </div>
 
-  {/* Accessible index — collapsed so it doesn't become a huge visible dump;
-      same semantic list + keyboard for all users. */}
+  <div class="constellation-workbench">
+    <div
+      class="constellation-map"
+      data-constellation-map
+      role="group"
+      aria-label="Interactive proof-of-work map. Tab to the first node, then use the arrow keys to move between visible evidence nodes."
+    >
+      <div class="constellation-map-hud" aria-hidden="true">
+        <span>SRA EVIDENCE FIELD // LIVE</span>
+        <span>DETERMINISTIC // SOURCE-VALIDATED</span>
+      </div>
+
+      <svg
+        class="constellation-svg"
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g class="constellation-regions">
+          {
+            layout.regions.map((region) => (
+              <g class="constellation-region" data-region={region.category}>
+                <rect
+                  x={region.x}
+                  y={region.y}
+                  width={region.width}
+                  height={region.height}
+                  fill="none"
+                  vector-effect="non-scaling-stroke"
+                />
+                <path
+                  class="constellation-region-tick"
+                  d={`M ${region.x} ${region.y + 14} V ${region.y} H ${region.x + 14}`}
+                  fill="none"
+                  vector-effect="non-scaling-stroke"
+                />
+                <path
+                  class="constellation-region-tick"
+                  d={`M ${region.x + region.width - 14} ${region.y + region.height} V ${region.y + region.height - 14} H ${region.x + region.width} `}
+                  fill="none"
+                  vector-effect="non-scaling-stroke"
+                />
+                <text
+                  x={region.x + 10}
+                  y={region.y + 22}
+                  fill={region.tone}
+                  class="constellation-region-label"
+                >
+                  {region.label.toUpperCase()}
+                </text>
+              </g>
+            ))
+          }
+        </g>
+
+        <g class="constellation-edges" aria-hidden="true">
+          {
+            layout.edges.map((edge) => (
+              <path
+                class="constellation-edge"
+                data-edge-from={edge.from}
+                data-edge-to={edge.to}
+                data-kind={edge.kind}
+                d={edge.path}
+                fill="none"
+                vector-effect="non-scaling-stroke"
+              />
+            ))
+          }
+        </g>
+      </svg>
+
+      <div class="constellation-canvas" data-constellation-canvas>
+        {
+          layout.nodes.map((positioned) => {
+            const { node, category, x, y, size, tone, alwaysLabel, labelAbove } = positioned;
+            return (
+              <button
+                type="button"
+                class="constellation-node-hit"
+                data-node-id={node.id}
+                data-node-category={category}
+                data-node-kind={KIND_LABEL[node.kind]}
+                data-x={x}
+                data-y={y}
+                data-always-label={alwaysLabel ? "true" : undefined}
+                data-label-above={labelAbove ? "true" : undefined}
+                aria-pressed="false"
+                aria-label={`${KIND_LABEL[node.kind]}: ${node.label}${node.meta ? ` · ${node.meta}` : ""}`}
+                tabindex="-1"
+                style={`--x:${((x / layout.width) * 100).toFixed(3)}%;--y:${((y / layout.height) * 100).toFixed(3)}%;--node-size:${size}px;--tone:${tone}`}
+              >
+                <span class="constellation-node-mark" aria-hidden="true" />
+                <span class="constellation-node-label" aria-hidden="true">
+                  {node.label}
+                </span>
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <p class="constellation-map-hint">
+        <span aria-hidden="true">◆</span>
+        Select a node for its evidence file. Use arrows to move, Escape to clear.
+      </p>
+    </div>
+
+    <div class="constellation-mobile" data-constellation-mobile>
+      <div class="constellation-mobile-tabs" role="group" aria-label="Evidence category">
+        {
+          CATEGORY_ORDER.map((category, index) => (
+            <button
+              type="button"
+              data-mobile-category={category}
+              aria-pressed={index === 0 ? "true" : "false"}
+              style={`--filter-tone:${CATEGORY_TONE[category]}`}
+            >
+              <i aria-hidden="true" />
+              {CATEGORY_LABEL[category]}
+              <b>{countsByCategory.get(category) ?? 0}</b>
+            </button>
+          ))
+        }
+      </div>
+
+      <ul class="constellation-mobile-list" data-constellation-mobile-list>
+        {
+          mobileNodes.map(({ node, category, tone, alwaysLabel }) => (
+            <li data-node-category={category} data-node-id={node.id}>
+              <button
+                type="button"
+                class="constellation-mobile-node"
+                data-node-id={node.id}
+                data-mobile-node
+                aria-pressed="false"
+                style={`--tone:${tone}`}
+              >
+                <span class="constellation-mobile-node-mark" aria-hidden="true" />
+                <span class="constellation-mobile-node-copy">
+                  <span>{node.label}</span>
+                  <small>
+                    {KIND_LABEL[node.kind]}
+                    {node.meta ? ` · ${node.meta}` : ""}
+                  </small>
+                </span>
+                <span class="constellation-mobile-node-state" aria-hidden="true">
+                  {alwaysLabel ? "HUB" : "NODE"}
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="constellation-mobile-note">
+        Every relationship remains available in the inspector and full index below.
+      </p>
+    </div>
+
+    <aside
+      class="constellation-detail"
+      data-constellation-detail
+      aria-live="polite"
+      aria-labelledby="constellation-detail-title"
+    >
+      <div class="constellation-detail-empty">
+        <p class="constellation-detail-kicker">Evidence inspector</p>
+        <h3 id="constellation-detail-title">Pick a node. Follow the proof.</h3>
+        <p>
+          The map only draws edges that exist in the portfolio source: a skill group
+          contains a skill, a project uses a skill, a record documents the build.
+        </p>
+        {
+          seed && (
+            <button
+              type="button"
+              class="constellation-seed"
+              data-select-node={seed.id}
+            >
+              <span>Start with {seed.label}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          )
+        }
+      </div>
+    </aside>
+  </div>
+
   <details class="constellation-index">
-    <summary class="constellation-index-summary">Browse all evidence</summary>
-    <div class="constellation-list" data-constellation-list>
-      {[...grouped.entries()].sort((a, b) => a[0] - b[0]).map(([tier, list]) => (
-        <div>
-          <p class="constellation-list-tier" style="margin:0.6rem 0 0.3rem;">{TIER_LABEL[tier]}</p>
-          <ul class="constellation-list" role="list">
-            {list.map((node) => (
-              <li>
-                <button type="button" class="constellation-node-btn" data-node-id={node.id} aria-pressed="false" style={`--c-tone:${TONE[node.kind]}`}>
-                  <span><span aria-hidden="true">{node.label}</span>{node.meta ? <span class="constellation-node-kind" style="display:block;">{node.meta}</span> : null}</span>
-                  <span class="constellation-node-kind">{KIND_LABEL[node.kind]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <summary class="constellation-index-summary">
+      Browse all evidence <span>{nodeCount} entries</span>
+    </summary>
+    <div class="constellation-index-groups">
+      {
+        CATEGORY_ORDER.map((category) => (
+          <section class="constellation-index-group">
+            <h3 style={`color:${CATEGORY_TONE[category]}`}>{CATEGORY_LABEL[category]}</h3>
+            <ul>
+              {
+                layout.nodes
+                  .filter((positioned) => positioned.category === category)
+                  .map(({ node, tone }) => (
+                    <li>
+                      <button
+                        type="button"
+                        class="constellation-index-node"
+                        data-node-id={node.id}
+                        data-index-node
+                        aria-pressed="false"
+                        style={`--tone:${tone}`}
+                      >
+                        <span>{node.label}</span>
+                        <span>{KIND_LABEL[node.kind]}</span>
+                      </button>
+                    </li>
+                  ))
+              }
+            </ul>
+          </section>
+        ))
+      }
     </div>
   </details>
-
-  <div class="constellation-detail" data-constellation-detail hidden aria-live="polite"></div>
 
   <script type="application/json" data-constellation-data set:html={embed} />
 </section>

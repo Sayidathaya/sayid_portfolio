@@ -14,8 +14,8 @@ interface Props {
 
 const { profile, groups } = Astro.props;
 
-/* SRA 3.6 — no repeated BUILD/DATA/VOICE inventory here; SkillMatrix owns
-   skill exploration. Keep a compact link through to the real skills. */
+/* The console is a handoff, not a second skills dataset: it stages a real
+   group/item and asks the existing SkillMatrix to select it. */
 
 const marquee = [
   "Player manifesto",
@@ -25,6 +25,11 @@ const marquee = [
   "SRA 3.6",
   "Living pixel universe",
 ];
+
+const initialTone = groups[0]?.tone ?? "blue";
+const code = (groupIndex: number, itemIndex: number): string =>
+  `${String(groupIndex + 1).padStart(2, "0")}.${String(itemIndex + 1).padStart(2, "0")}`;
+const itemCount = (group: SkillGroup): string => String(group.items.length).padStart(2, "0");
 ---
 
 <section id="manifesto" class="manifesto" aria-labelledby="manifesto-title">
@@ -82,16 +87,142 @@ const marquee = [
         </div>
       </div>
 
-      <p class="manifesto-modes-compact" data-reveal style="--d:150ms" aria-label="Operating modes">
-        <span>Operating modes:</span>
-        {groups.map((group, index) => (
-          <>
-            {index > 0 && <span aria-hidden="true"> · </span>}
-            <a href="#skills" class="manifesto-mode-chip">{group.label}</a>
-          </>
-        ))}
-        <a class="manifesto-link" href="#skills">Inspect skills →</a>
-      </p>
+      <div
+        class="manifesto-console"
+        data-manifesto-console
+        data-tone={initialTone}
+        data-reveal
+        style="--d:150ms"
+      >
+        <div class="manifesto-console__chrome">
+          <p class="manifesto-console__id">
+            <span class="manifesto-console__pips" aria-hidden="true"><i></i><i></i><i></i></span>
+            {profile.name.toUpperCase()} // OPERATING CONSOLE
+          </p>
+          <p class="manifesto-console__state" data-console-status aria-hidden="true">
+            MODE 01/{String(groups.length).padStart(2, "0")}
+          </p>
+        </div>
+
+        <div
+          class="manifesto-console__tabs"
+          role="tablist"
+          aria-label="Operating modes"
+          aria-orientation="horizontal"
+        >
+          {
+            groups.map((group, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={`console-tab-${group.id}`}
+                class="manifesto-console__tab"
+                data-console-tab={group.id}
+                data-tone={group.tone ?? initialTone}
+                aria-selected={index === 0 ? "true" : "false"}
+                aria-controls={`console-panel-${group.id}`}
+                tabindex={index === 0 ? 0 : -1}
+              >
+                <span class="manifesto-console__tab-index" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span class="manifesto-console__tab-label">{group.label}</span>
+                <span class="manifesto-console__tab-meta">{itemCount(group)} REC</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="manifesto-console__panels">
+          {
+            groups.map((group, groupIndex) => {
+              const firstSkill = group.items[0] ?? "";
+              return (
+                <section
+                  class="manifesto-console__panel"
+                  id={`console-panel-${group.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`console-tab-${group.id}`}
+                  data-console-panel={group.id}
+                  data-tone={group.tone ?? initialTone}
+                  hidden={groupIndex !== 0}
+                >
+                  <div class="manifesto-console__screen">
+                    <div class="manifesto-console__screen-head">
+                      <p class="manifesto-console__kicker">
+                        CHANNEL {String(groupIndex + 1).padStart(2, "0")} // {group.id.toUpperCase()}
+                      </p>
+                      <span class="manifesto-console__signal" aria-hidden="true">
+                        <i></i>READY
+                      </span>
+                    </div>
+
+                    <div class="manifesto-console__hero">
+                      <span class="manifesto-console__glyph" aria-hidden="true">
+                        <PixelIcon name={group.glyph ?? "spark"} />
+                      </span>
+                      <div class="manifesto-console__hero-copy">
+                        <h3>
+                          {group.label}
+                          <span> / CH {String(groupIndex + 1).padStart(2, "0")}</span>
+                        </h3>
+                        <p>
+                          {itemCount(group)} indexed skills. Stage a record here, then load the
+                          real circuit in the Skill Matrix below.
+                        </p>
+                      </div>
+                    </div>
+
+                    <ol class="manifesto-console__skills" aria-label={`${group.label} records`}>
+                      {group.items.map((item, itemIndex) => (
+                        <li>
+                          <button
+                            type="button"
+                            class="manifesto-console__skill"
+                            data-console-skill={item}
+                            data-console-group={group.id}
+                            aria-pressed={itemIndex === 0 ? "true" : "false"}
+                          >
+                            <span class="manifesto-console__skill-code" aria-hidden="true">
+                              {code(groupIndex, itemIndex)}
+                            </span>
+                            <span class="manifesto-console__skill-name">{item}</span>
+                            <span class="manifesto-console__skill-arrow" aria-hidden="true">
+                              →
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div class="manifesto-console__output">
+                    <div class="manifesto-console__queue">
+                      <span>STAGED RECORD</span>
+                      <b data-console-readout>{firstSkill}</b>
+                    </div>
+                    <a
+                      class="manifesto-console__launch"
+                      href="#skills"
+                      data-console-launch
+                      data-console-group={group.id}
+                      data-console-skill={firstSkill}
+                    >
+                      <span>Load {group.label} circuit</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </section>
+              );
+            })
+          }
+        </div>
+
+        <p class="manifesto-console__hint" data-console-hint aria-live="polite">
+          Select a channel, stage a record, launch the circuit. The Skill Matrix is the only
+          source of truth.
+        </p>
+      </div>
     </div>
   </div>
 
@@ -112,4 +243,3 @@ const marquee = [
     </div>
   </div>
 </section>
-
