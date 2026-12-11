@@ -17,8 +17,8 @@ import SceneAtmosphere from "../components/SceneAtmosphere.astro";
 import SceneSeam from "../components/SceneSeam.astro";
 import Seal from "../components/Seal.astro";
 import SectionHeading from "../components/SectionHeading.astro";
+import SignalConversation from "../components/SignalConversation.astro";
 import SkillMatrix from "../components/SkillMatrix.astro";
-import SurpriseArchive from "../components/SurpriseArchive.astro";
 import VisitorIntentRouter from "../components/VisitorIntentRouter.astro";
 import ProofOfWorkConstellation from "../components/ProofOfWorkConstellation.astro";
 import { buildConstellation } from "../data/constellation";
@@ -67,7 +67,6 @@ const nameParts = profile.name.trim().split(/\s+/);
 const givenName = nameParts.slice(0, -1).join(" ");
 const familyName = nameParts.at(-1) ?? profile.name;
 const featured = projects.filter((project) => project.featured);
-const hasLinks = profile.links.length > 0;
 
 const constellation = buildConstellation({
   skills,
@@ -256,12 +255,14 @@ const ticker = [
         data-core-hotspot="identity"
         data-core-label="IDENTITY ARCHIVE"
         data-core-detail={`${count(highlights)} highlights · profile dossier`}
+        data-core-explain="Profile dossier: background, current focus and the highlights already documented in the About archive."
         data-core-state="idle"
         aria-label="SRA core module — identity archive"
       >
         <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
         <span class="hero-core-hotspot-block" data-core-block="identity" aria-hidden="true"></span>
         <span class="hero-core-hotspot-tag">IDENTITY</span>
+        <span class="hero-core-hotspot-copy" aria-hidden="true">Profile dossier: background, focus and documented highlights.</span>
       </a>
       <a
         class="hero-core-hotspot hero-core-hotspot--career"
@@ -269,12 +270,14 @@ const ticker = [
         data-core-hotspot="career"
         data-core-label="CAREER WORLD"
         data-core-detail={`${count(experience.length)} milestones · interactive timeline`}
+        data-core-explain="Career record: QA, web development and speaking milestones already listed in the experience timeline."
         data-core-state="idle"
         aria-label="SRA core module — career world"
       >
         <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
         <span class="hero-core-hotspot-block" data-core-block="career" aria-hidden="true"></span>
         <span class="hero-core-hotspot-tag">CAREER</span>
+        <span class="hero-core-hotspot-copy" aria-hidden="true">Career record: QA, web and speaking milestones.</span>
       </a>
       <a
         class="hero-core-hotspot hero-core-hotspot--abilities"
@@ -282,12 +285,14 @@ const ticker = [
         data-core-hotspot="abilities"
         data-core-label="ABILITY CIRCUIT"
         data-core-detail={`${count(skillCount)} skills · ${count(skills.length)} groups`}
+        data-core-explain="Skill inventory: Build, Data and Voice groups with the tools documented in the Skills section."
         data-core-state="idle"
         aria-label="SRA core module — ability circuit"
       >
         <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
         <span class="hero-core-hotspot-block" data-core-block="abilities" aria-hidden="true"></span>
         <span class="hero-core-hotspot-tag">ABILITIES</span>
+        <span class="hero-core-hotspot-copy" aria-hidden="true">Skill inventory: Build, Data and Voice groups.</span>
       </a>
       <a
         class="hero-core-hotspot hero-core-hotspot--archive"
@@ -295,12 +300,14 @@ const ticker = [
         data-core-hotspot="archive"
         data-core-label="CREDENTIAL VAULT"
         data-core-detail={`${count(totalCertificates)} credentials · verified archive`}
+        data-core-explain="Credential vault: certificate records with issuer, date and the verification links already published."
         data-core-state="idle"
         aria-label="SRA core module — credential vault"
       >
         <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
         <span class="hero-core-hotspot-block" data-core-block="archive" aria-hidden="true"></span>
         <span class="hero-core-hotspot-tag">ARCHIVE</span>
+        <span class="hero-core-hotspot-copy" aria-hidden="true">Credential vault: issuer, date and verification links.</span>
       </a>
       <a
         class="hero-core-hotspot hero-core-hotspot--signal"
@@ -308,19 +315,35 @@ const ticker = [
         data-core-hotspot="signal"
         data-core-label="SIGNAL PORTAL"
         data-core-detail="Direct line · channel open"
+        data-core-explain="Direct line: email and external profiles. The Signal Deck prepares a draft and never sends from the page."
         data-core-state="idle"
         aria-label="SRA core module — signal portal"
       >
         <span class="hero-core-hotspot-ping" aria-hidden="true"></span>
         <span class="hero-core-hotspot-block" data-core-block="signal" aria-hidden="true"></span>
         <span class="hero-core-hotspot-tag">SIGNAL</span>
+        <span class="hero-core-hotspot-copy" aria-hidden="true">Direct line: email, profiles and a prepared draft.</span>
       </a>
+      </div>
+
+      <div class="hero-core-console" data-core-console>
+        <div class="hero-core-console-modes" role="group" aria-label="SRA core diagram state">
+          <button type="button" class="hero-core-mode" data-core-mode="inspect" aria-pressed="false">
+            Inspect
+          </button>
+          <button type="button" class="hero-core-mode" data-core-mode="explode" aria-pressed="false">
+            Explode
+          </button>
+        </div>
+        <p class="hero-core-console-copy" data-core-console-copy aria-live="polite">
+          Assembled view · hover or focus a module to read its documented role.
+        </p>
       </div>
     </div>
 
     <div class="shell hero-shell">
       <div class="hero-chrome">
-        <span>PLAYER 01 // SRA 3.6</span>
+        <span>PLAYER 01 // SRA 3.8</span>
         <span class="hero-chrome-mid">PORTFOLIO // SAYID RAFI A'THAYA</span>
         <span>STATUS <i class="signal-pip" aria-hidden="true"></i> ONLINE</span>
       </div>
@@ -1149,111 +1172,7 @@ const ticker = [
         note="Direct email & social profiles"
       />
 
-      <div class="terminal-stage comms-stage" data-reveal>
-        <span class="signal-rings" aria-hidden="true"><i></i><i></i><i></i></span>
-        <div class="comms">
-          <div class="comms-bar">
-            <span class="comms-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="comms-channel">SRA Signal Deck // Channel 07</span>
-            <span class="comms-status"><i aria-hidden="true"></i> Signal locked</span>
-          </div>
-
-          <span class="comms-scan" aria-hidden="true"></span>
-
-          <div class="comms-grid">
-            <aside class="comms-operator" aria-label="Operator profile">
-              <div class="comms-operator-head">
-                <span class="comms-operator-tag">Operator</span>
-                <span class="comms-operator-code">SRA–01</span>
-              </div>
-
-              <span class="comms-operator-frame">
-                <PixelSprite name="archivist" />
-                <span class="comms-operator-scan" aria-hidden="true"></span>
-              </span>
-
-              <div class="comms-operator-id">
-                <p class="comms-operator-name">{profile.name}</p>
-                <p class="comms-operator-role">{profile.role}</p>
-                <p class="comms-operator-state"><i aria-hidden="true"></i> Available for transmissions</p>
-              </div>
-
-              <dl class="comms-stats">
-                <div><dt>Base</dt><dd>{profile.location}</dd></div>
-                <div><dt>Channel</dt><dd>Open</dd></div>
-                <div><dt>Response</dt><dd>&lt; 24 h</dd></div>
-              </dl>
-            </aside>
-
-            <div class="comms-main">
-              <p class="comms-kicker"><span aria-hidden="true">▚</span> Incoming transmission</p>
-              <h3 class="comms-title">Send a signal.<br /> I answer.</h3>
-              <p class="comms-copy">
-                Feel free to reach out for web development projects, speaking opportunities,
-                or collaborations.
-              </p>
-
-              <div class="comms-email-row">
-                <span class="comms-email-label">Direct line</span>
-                <a class="comms-email" href={`mailto:${profile.email}`}>{profile.email}</a>
-              </div>
-
-              <div class="comms-actions">
-                <a class="px-btn px-btn--signal" href={`mailto:${profile.email}`}>
-                  <PixelIcon name="mail" />
-                  Compose email
-                  <span class="sr-only"> to {profile.name}</span>
-                </a>
-                <button
-                  type="button"
-                  class="copy-btn"
-                  data-copy={profile.email}
-                  aria-describedby="copy-help"
-                >
-                  <PixelIcon name="copy" />
-                  <span data-copy-text>Copy address</span>
-                </button>
-              </div>
-
-              <p id="copy-help" class="comms-foot">
-                Open your mail client, or copy the address for later.
-              </p>
-              <p class="sr-only" role="status" data-copy-status></p>
-
-              {
-                hasLinks && (
-                  <nav class="comms-links" aria-label="External profiles">
-                    {profile.links.map((link, index) => (
-                      <a class="comms-link" href={link.href}>
-                        <span class="comms-link-index" aria-hidden="true">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span class="comms-link-body">
-                          <span class="comms-link-label">{link.label}</span>
-                          {link.caption && <span class="comms-link-caption">{link.caption}</span>}
-                        </span>
-                        <PixelIcon name="external" />
-                      </a>
-                    ))}
-                  </nav>
-                )
-              }
-            </div>
-          </div>
-
-          <div class="comms-footer">
-            <span>Direct email</span>
-            <span>Fast response</span>
-            <span>{profile.location}</span>
-            <span class="comms-footer-live"><i aria-hidden="true"></i> Channel open</span>
-          </div>
-
-          {/* SRA 3.6 — Surprise Archive integrated as a compact postscript, not a large empty section. */}
-          <div class="surprise-postscript">
-            <SurpriseArchive items={surprisePool} />
-          </div>
-        </div>
-      </div>
+      <SignalConversation profile={profile} items={surprisePool} />
     </div>
   </section>
 

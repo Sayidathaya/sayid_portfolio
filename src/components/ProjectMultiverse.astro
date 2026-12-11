@@ -24,6 +24,7 @@ const destinations = projects.map((project, index) => {
     style: worldStyle(direction),
   };
 });
+const lead = destinations[0];
 ---
 
 <div class="multiverse" data-multiverse>
@@ -84,6 +85,78 @@ const destinations = projects.map((project, index) => {
                 From responsive front-end landing pages to full-stack database-driven platforms, each project showcases technical problem-solving and modern web engineering.
               </p>
 
+              <div class="mv-cartridge" data-mv-cartridge>
+                <div class="mv-cartridge-bar">
+                  <span class="mv-cartridge-slot">
+                    <i aria-hidden="true" />
+                    Cartridge slot
+                  </span>
+                  <span class="mv-cartridge-swap">
+                    <button
+                      type="button"
+                      class="mv-cartridge-button"
+                      data-mv-cartridge-prev
+                      aria-label="Previous project cartridge"
+                    >
+                      ◀
+                    </button>
+                    <span class="mv-cartridge-code" data-mv-cartridge-code>
+                      {lead ? `W-${lead.number.worldNo} / ${totalLabel}` : "--"}
+                    </span>
+                    <button
+                      type="button"
+                      class="mv-cartridge-button"
+                      data-mv-cartridge-next
+                      aria-label="Next project cartridge"
+                    >
+                      ▶
+                    </button>
+                  </span>
+                </div>
+
+                <div class="mv-cartridge-screen">
+                  <span class="mv-cartridge-art" data-tilt aria-hidden="true">
+                    {destinations.map(({ direction }, index) => (
+                      <span
+                        class="mv-cartridge-glyph"
+                        data-mv-cartridge-glyph={index}
+                        hidden={index !== 0}
+                      >
+                        <WorldGlyph variant={direction.variant} />
+                      </span>
+                    ))}
+                  </span>
+
+                  <div class="mv-cartridge-data">
+                    <p class="mv-cartridge-kicker" data-mv-cartridge-kicker>
+                      {lead ? `${lead.label} // case ${lead.number.caseNo}` : "Project cartridge"}
+                    </p>
+                    <p class="mv-cartridge-title" data-mv-cartridge-title>
+                      {lead?.project.title ?? "No cartridge"}
+                    </p>
+                    <p class="mv-cartridge-meta" data-mv-cartridge-meta>
+                      {lead ? `${lead.project.year} · ${lead.project.role}` : "--"}
+                    </p>
+                    <p class="mv-cartridge-tech" data-mv-cartridge-tech>
+                      {lead?.project.technologies.join(" · ") ?? "--"}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mv-cartridge-foot">
+                  <span class="mv-cartridge-status" data-mv-cartridge-status aria-hidden="true">
+                    Loaded // hover a cartridge or use the arrows
+                  </span>
+                  <a
+                    class="mv-cartridge-open"
+                    data-mv-cartridge-open
+                    href={lead ? `#world-${lead.project.slug}` : "#projects"}
+                  >
+                    Enter selected world <span aria-hidden="true">↘</span>
+                  </a>
+                </div>
+              </div>
+
               <div class="mv-brief-footer">
                 <a class="mv-jump" href={first ? `#world-${first.slug}` : "#projects"}>
                   <span class="mv-jump-caret" aria-hidden="true">▶</span>
@@ -120,8 +193,18 @@ const destinations = projects.map((project, index) => {
                       data-tone={direction.tone}
                       style={style}
                     >
-                      <a class="mv-stop-link" href={`#world-${project.slug}`}>
-                        <span class="mv-stop-art" aria-hidden="true">
+                      <a
+                        class="mv-stop-link"
+                        href={`#world-${project.slug}`}
+                        data-mv-cartridge-index={index}
+                        data-mv-cartridge-code={`W-${number.worldNo} / ${totalLabel}`}
+                        data-mv-cartridge-kicker={`${label} // case ${number.caseNo}`}
+                        data-mv-cartridge-title={project.title}
+                        data-mv-cartridge-meta={`${project.year} · ${project.role}`}
+                        data-mv-cartridge-tech={project.technologies.join(" · ")}
+                        data-mv-cartridge-href={`#world-${project.slug}`}
+                      >
+                        <span class="mv-stop-art" data-tilt aria-hidden="true">
                           <WorldGlyph variant={direction.variant} />
                         </span>
 

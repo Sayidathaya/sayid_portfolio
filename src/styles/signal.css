@@ -1,0 +1,277 @@
+/* ==========================================================================
+   SRA Signal Conversation — contact terminal extension
+   ========================================================================== */
+
+@layer components {
+  .signal-conversation {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .signal-reply {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.62rem 0.7rem;
+    border: 2px solid var(--comms-line);
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--color-accent-blue) 8%, transparent), transparent 58%),
+      var(--comms-panel);
+    clip-path: var(--pixel-cut-sm);
+  }
+  .signal-reply-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid var(--comms-line);
+    background: var(--comms-raised);
+    overflow: hidden;
+  }
+  .signal-reply-avatar .pixel-sprite {
+    width: 1.75rem;
+    height: 1.75rem;
+    image-rendering: pixelated;
+  }
+  .signal-reply-body {
+    min-width: 0;
+  }
+  .signal-reply-name {
+    margin: 0 0 0.15rem;
+    color: var(--color-accent-yellow);
+    font-family: var(--font-pixel);
+    font-size: 0.42rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .signal-reply-copy {
+    margin: 0;
+    color: var(--comms-ink);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.55;
+  }
+  .signal-reply[data-fresh] .signal-reply-copy {
+    animation: signal-reveal 260ms steps(3, end) both;
+  }
+
+  .signal-intents {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+  .signal-intent {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: 2.8rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--comms-line);
+    color: var(--comms-muted);
+    background: color-mix(in srgb, var(--comms-panel) 88%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform 150ms steps(2, end),
+      border-color 150ms steps(2, end),
+      background-color 150ms steps(2, end),
+      color 150ms steps(2, end);
+  }
+  .signal-intent:hover,
+  .signal-intent:focus-visible {
+    border-color: var(--color-accent-yellow);
+    color: var(--comms-ink);
+    transform: translateY(-1px);
+  }
+  .signal-intent:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .signal-intent[aria-pressed="true"] {
+    border-color: var(--color-accent-yellow);
+    color: var(--comms-ink);
+    background: color-mix(in srgb, var(--color-accent-yellow) 12%, var(--comms-panel));
+    box-shadow: 3px 3px 0 color-mix(in srgb, var(--color-accent-yellow) 24%, transparent);
+  }
+  .signal-intent-code {
+    color: var(--color-accent-blue);
+    font-family: var(--font-pixel);
+    font-size: 0.44rem;
+    letter-spacing: 0.08em;
+  }
+  .signal-intent[aria-pressed="true"] .signal-intent-code {
+    color: var(--color-accent-yellow);
+  }
+  .signal-intent-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .signal-intent-arrow {
+    color: var(--color-accent-yellow);
+    font-family: var(--font-pixel);
+    font-size: 0.6rem;
+  }
+
+  .signal-compose {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.62rem 0.68rem;
+    border: 1px solid var(--comms-line);
+    background: color-mix(in srgb, var(--comms-raised) 72%, transparent);
+  }
+  .signal-compose-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3rem 0.7rem;
+  }
+  .signal-label {
+    color: var(--comms-ink);
+    font-family: var(--font-pixel);
+    font-size: 0.44rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .signal-label span {
+    margin-left: 0.35rem;
+    color: var(--comms-dim);
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+  .signal-counter {
+    color: var(--comms-dim);
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    letter-spacing: 0.04em;
+  }
+  .signal-message {
+    width: 100%;
+    min-height: 5.2rem;
+    padding: 0.5rem 0.58rem;
+    border: 1px solid var(--comms-line);
+    color: var(--comms-ink);
+    background: #06060d;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  .signal-message::placeholder {
+    color: var(--comms-dim);
+  }
+  .signal-message:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .signal-message:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-accent-blue);
+  }
+
+  .signal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .signal-actions .px-btn,
+  .signal-actions .copy-btn {
+    min-height: 2.35rem;
+  }
+  .signal-actions [disabled] {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .signal-draft-wrap {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.15rem;
+  }
+  .signal-draft-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 0.6rem;
+    color: var(--comms-dim);
+    font-family: var(--font-pixel);
+    font-size: 0.4rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .signal-draft-head span:last-child {
+    color: var(--color-accent-purple);
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    letter-spacing: 0.03em;
+    text-transform: none;
+  }
+  .signal-draft {
+    max-height: 9.5rem;
+    margin: 0;
+    padding: 0.48rem 0.55rem;
+    overflow: auto;
+    border: 1px dashed var(--comms-line);
+    color: var(--comms-muted);
+    background: #05050a;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .signal-status {
+    margin: 0;
+    color: var(--comms-dim);
+    font-family: var(--font-mono);
+    font-size: 0.54rem;
+    line-height: 1.5;
+  }
+  .signal-actions [data-prepared="true"] {
+    border-color: var(--color-accent-yellow);
+  }
+
+  @keyframes signal-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  html[data-motion="calm"] .signal-intent {
+    transition: none;
+  }
+  html[data-motion="calm"] .signal-reply[data-fresh] .signal-reply-copy {
+    animation: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .signal-intents {
+      grid-template-columns: 1fr;
+    }
+    .signal-reply-avatar {
+      display: none;
+    }
+    .signal-actions > * {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
+}

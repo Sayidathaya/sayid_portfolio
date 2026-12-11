@@ -1,7 +1,7 @@
 import { gsap, ScrollTrigger } from "../core/gsap";
 import { isCalmMotion, onMotionChange } from "../core/motion";
 import { getHudOffset } from "../core/smoother";
-import { q } from "../core/utils";
+import { q, qa } from "../core/utils";
 import { clearMotionStyles, createSectionSequence, markMotion } from "./sequences";
 
 type Disposer = () => void;
@@ -305,8 +305,31 @@ export function initHeroCore(): Disposer | null {
   const readout = q<HTMLElement>("[data-core-readout]");
   const readoutLabel = q<HTMLElement>("[data-core-readout-label]");
   const readoutCopy = q<HTMLElement>("[data-core-readout-copy]");
+  const consoleCopy = q<HTMLElement>("[data-core-console-copy]");
+  const modeButtons = qa<HTMLButtonElement>("[data-core-mode]");
   const moduleTotal = String(hotspots.length).padStart(2, "0");
   const defaultDetail = `${moduleTotal} modules online · select a node`;
+  const modeState = { inspect: false, explode: false };
+
+  const viewCopy = (): string => {
+    const smartphone = window.matchMedia("(max-width: 47.99rem)").matches;
+    if (smartphone && (modeState.inspect || modeState.explode)) {
+      const detail = modeState.inspect
+        ? "Module summaries are expanded in place."
+        : "Module cards are spaced for inspection.";
+      return `Mobile diagram · ${detail} Tap a node to open its real section.`;
+    }
+    if (modeState.inspect && modeState.explode) {
+      return "Exploded inspection · module layers separated. Hover, focus or tap a node to read its documented role.";
+    }
+    if (modeState.inspect) {
+      return "Inspect mode · each node names the real section it opens. Hover, focus or tap for its documented role.";
+    }
+    if (modeState.explode) {
+      return "Exploded view · core layers separated. Hover or focus a node for its documented role.";
+    }
+    return "Assembled view · hover or focus a module to read its documented role.";
+  };
 
   const writeReadout = (label: string, detail: string, live: boolean): void => {
     if (readoutLabel) readoutLabel.textContent = label;
@@ -325,14 +348,63 @@ export function initHeroCore(): Disposer | null {
       hotspot.dataset.coreDetail ?? defaultDetail,
       true,
     );
+    if (consoleCopy) {
+      consoleCopy.textContent =
+        hotspot.dataset.coreExplain ?? hotspot.dataset.coreDetail ?? defaultDetail;
+    }
     pushCoreModule();
+  };
+
+  const previewModule = (hotspot: HTMLAnchorElement): void => {
+    writeReadout(
+      hotspot.dataset.coreLabel ?? "MODULE ONLINE",
+      hotspot.dataset.coreDetail ?? defaultDetail,
+      false,
+    );
+    if (consoleCopy) {
+      consoleCopy.textContent =
+        hotspot.dataset.coreExplain ?? hotspot.dataset.coreDetail ?? defaultDetail;
+    }
   };
 
   const resetCoreModules = (): void => {
     for (const hotspot of hotspots) hotspot.setAttribute("data-core-state", "idle");
     core?.setAttribute("data-core-state", "idle");
     writeReadout("STANDBY", defaultDetail, false);
+    if (consoleCopy) consoleCopy.textContent = viewCopy();
   };
+
+  const setMode = (mode: "inspect" | "explode", next: boolean): void => {
+    modeState[mode] = next;
+    core?.setAttribute(`data-core-${mode}`, String(next));
+    for (const button of modeButtons) {
+      if (button.dataset.coreMode === mode) {
+        button.setAttribute("aria-pressed", String(next));
+      }
+    }
+    if (consoleCopy) consoleCopy.textContent = viewCopy();
+  };
+
+  const modeHandlers = modeButtons.map((button) => {
+    const mode = button.dataset.coreMode;
+    const click = (): void => {
+      if (mode !== "inspect" && mode !== "explode") return;
+      setMode(mode, !modeState[mode]);
+    };
+    button.addEventListener("click", click);
+    return { button, click };
+  });
+
+  const previewHandlers = hotspots.flatMap((hotspot) => {
+    const enter = (): void => previewModule(hotspot);
+    const focus = (): void => previewModule(hotspot);
+    hotspot.addEventListener("pointerenter", enter);
+    hotspot.addEventListener("focus", focus);
+    return [
+      { hotspot, type: "pointerenter" as const, handler: enter },
+      { hotspot, type: "focus" as const, handler: focus },
+    ];
+  });
 
   /* Phase 04 — digital ecosystem: the scene director is the single source of
      truth for the narrative ("where am I?"), so it announces the module that owns
@@ -377,6 +449,12 @@ export function initHeroCore(): Disposer | null {
     for (const { hotspot, activate, onKeyDown } of handlers) {
       hotspot.removeEventListener("click", activate);
       hotspot.removeEventListener("keydown", onKeyDown);
+    }
+    for (const { button, click } of modeHandlers) {
+      button.removeEventListener("click", click);
+    }
+    for (const { hotspot, type, handler } of previewHandlers) {
+      hotspot.removeEventListener(type, handler);
     }
   };
 }

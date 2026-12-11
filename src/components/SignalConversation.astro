@@ -1,0 +1,249 @@
+---
+import type { Profile } from "../types/portfolio";
+import PixelIcon from "./PixelIcon.astro";
+import PixelSprite from "./PixelSprite.astro";
+import SurpriseArchive from "./SurpriseArchive.astro";
+
+interface SurpriseItem {
+  kind: string;
+  name: string;
+  context: string;
+  href: string;
+  hrefLabel: string;
+}
+
+interface Props {
+  profile: Profile;
+  items: SurpriseItem[];
+}
+
+const { profile, items } = Astro.props;
+const hasLinks = profile.links.length > 0;
+
+const intents = [
+  {
+    id: "opportunity",
+    code: "01",
+    label: "Professional opportunity",
+    subject: "Professional Opportunity",
+    reply:
+      "Send the role, the team and the timeline. I will read the brief before replying.",
+    placeholder: "Role, team, timeline, and what you would like to discuss…",
+  },
+  {
+    id: "collaboration",
+    code: "02",
+    label: "Project collaboration",
+    subject: "Project Collaboration",
+    reply:
+      "Share the scope, the constraints and the part you want to build together.",
+    placeholder: "Project scope, constraints, and the part you want to build…",
+  },
+  {
+    id: "technical",
+    code: "03",
+    label: "Technical discussion",
+    subject: "Technical Discussion",
+    reply:
+      "Ask about a case file, the build stack, or a specific technical decision.",
+    placeholder: "The case file, stack, or technical decision you want to discuss…",
+  },
+  {
+    id: "general",
+    code: "04",
+    label: "General connection",
+    subject: "General Connection",
+    reply:
+      "Say hello. The channel stays open for a straightforward conversation.",
+    placeholder: "A short hello or context for the conversation…",
+  },
+] as const;
+---
+
+<div class="terminal-stage comms-stage" data-reveal>
+  <span class="signal-rings" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div class="comms">
+    <div class="comms-bar">
+      <span class="comms-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="comms-channel">SRA Signal Deck // Channel 07</span>
+      <span class="comms-status"><i aria-hidden="true"></i> Signal locked</span>
+    </div>
+
+    <span class="comms-scan" aria-hidden="true"></span>
+
+    <div class="comms-grid">
+      <aside class="comms-operator" aria-label="Operator profile">
+        <div class="comms-operator-head">
+          <span class="comms-operator-tag">Operator</span>
+          <span class="comms-operator-code">SRA–01</span>
+        </div>
+
+        <span class="comms-operator-frame">
+          <PixelSprite name="archivist" />
+          <span class="comms-operator-scan" aria-hidden="true"></span>
+        </span>
+
+        <div class="comms-operator-id">
+          <p class="comms-operator-name">{profile.name}</p>
+          <p class="comms-operator-role">{profile.role}</p>
+          <p class="comms-operator-state"><i aria-hidden="true"></i> Available for transmissions</p>
+        </div>
+
+        <dl class="comms-stats">
+          <div><dt>Base</dt><dd>{profile.location}</dd></div>
+          <div><dt>Channel</dt><dd>Open</dd></div>
+          <div><dt>Response</dt><dd>&lt; 24 h</dd></div>
+        </dl>
+      </aside>
+
+      <div class="comms-main">
+        <p class="comms-kicker"><span aria-hidden="true">▚</span> Incoming transmission</p>
+        <h3 class="comms-title">Open a signal.<br /> What should we discuss?</h3>
+        <p class="comms-copy">
+          Choose a channel, add the context that matters, and prepare a real email draft.
+          Nothing is sent from this page.
+        </p>
+
+        <div
+          class="signal-conversation"
+          data-signal-conversation
+          data-signal-email={profile.email}
+          data-state="idle"
+        >
+          <div class="signal-reply" data-signal-reply aria-live="polite">
+            <span class="signal-reply-avatar" aria-hidden="true">
+              <PixelSprite name="archivist" />
+            </span>
+            <div class="signal-reply-body">
+              <p class="signal-reply-name">SRA–01 // operator</p>
+              <p class="signal-reply-copy" data-signal-reply-copy>
+                Select a channel to open the conversation.
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="signal-intents"
+            role="group"
+            aria-label="Choose a signal topic"
+          >
+            {
+              intents.map((intent) => (
+                <button
+                  type="button"
+                  class="signal-intent"
+                  data-signal-intent={intent.id}
+                  data-signal-label={intent.label}
+                  data-signal-subject={intent.subject}
+                  data-signal-reply={intent.reply}
+                  data-signal-placeholder={intent.placeholder}
+                  aria-pressed="false"
+                >
+                  <span class="signal-intent-code" aria-hidden="true">{intent.code}</span>
+                  <span class="signal-intent-label">{intent.label}</span>
+                  <span class="signal-intent-arrow" aria-hidden="true">→</span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="signal-compose">
+            <div class="signal-compose-head">
+              <label class="signal-label" for="signal-message">
+                Optional context <span>Player input</span>
+              </label>
+              <span class="signal-counter" data-signal-counter>0 / 1200</span>
+            </div>
+            <textarea
+              id="signal-message"
+              class="signal-message"
+              data-signal-message
+              rows="4"
+              maxlength="1200"
+              placeholder="Select a channel first."
+              disabled
+            ></textarea>
+
+            <div class="signal-actions">
+              <button
+                type="button"
+                class="px-btn px-btn--signal"
+                data-signal-prepare
+                disabled
+              >
+                <PixelIcon name="mail" />
+                Prepare email draft
+              </button>
+              <button type="button" class="copy-btn" data-signal-copy disabled>
+                <PixelIcon name="copy" />
+                <span data-signal-copy-text>Copy draft</span>
+              </button>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy={profile.email}
+                aria-describedby="copy-help"
+              >
+                <PixelIcon name="copy" />
+                <span data-copy-text>Copy address</span>
+              </button>
+            </div>
+
+            <div class="signal-draft-wrap">
+              <div class="signal-draft-head">
+                <span>Prepared draft</span>
+                <span data-signal-subject-label>No channel selected</span>
+              </div>
+              <pre class="signal-draft" data-signal-draft>No channel selected. The email draft will appear here.</pre>
+            </div>
+
+            <p class="signal-status" data-signal-status role="status" aria-live="polite">
+              The draft opens in your email application. It is never sent automatically.
+            </p>
+          </div>
+        </div>
+
+        <div class="comms-email-row">
+          <span class="comms-email-label">Direct line</span>
+          <a class="comms-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+        </div>
+
+        <p id="copy-help" class="comms-foot">
+          Open your mail client, or copy the address for later. The Signal Deck only prepares
+          the draft.
+        </p>
+        <p class="sr-only" role="status" data-copy-status></p>
+
+        {
+          hasLinks && (
+            <nav class="comms-links" aria-label="External profiles">
+              {profile.links.map((link, index) => (
+                <a class="comms-link" href={link.href}>
+                  <span class="comms-link-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span class="comms-link-body">
+                    <span class="comms-link-label">{link.label}</span>
+                    {link.caption && <span class="comms-link-caption">{link.caption}</span>}
+                  </span>
+                  <PixelIcon name="external" />
+                </a>
+              ))}
+            </nav>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="comms-footer">
+      <span>Direct email</span>
+      <span>Fast response</span>
+      <span>{profile.location}</span>
+      <span class="comms-footer-live"><i aria-hidden="true"></i> Channel open</span>
+    </div>
+
+    <div class="surprise-postscript">
+      <SurpriseArchive items={items} />
+    </div>
+  </div>
+</div>

@@ -1172,6 +1172,10 @@
   .anatomy-label { margin: 0; color: var(--color-dim); font-family: var(--font-pixel); font-size: 0.48rem; letter-spacing: 0.1em; text-transform: uppercase; }
   .anatomy-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
   .anatomy-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
     padding: 0.32rem 0.5rem;
     border: 1px solid var(--color-border);
     color: var(--color-muted);
@@ -1185,6 +1189,15 @@
   .anatomy-tab[aria-pressed="true"],
   .anatomy-tab[aria-selected="true"] { color: var(--color-chromatic-black, #0a0a0d); background: var(--color-accent-yellow); border-color: var(--color-accent-yellow); }
   .anatomy-tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+  @media (max-width: 74.99rem) {
+    .anatomy-tab {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.25rem;
+      padding: 0.42rem 0.55rem;
+      font-size: 0.54rem;
+    }
+  }
   .anatomy-panel { margin-top: 0.7rem; }
   .anatomy-panel[hidden] { display: none; }
   .anatomy-panel h4 { margin: 0 0 0.35rem; color: var(--color-foreground); font-family: var(--font-pixel); font-size: 0.7rem; letter-spacing: 0.04em; }
@@ -1201,6 +1214,322 @@
   .anatomy-links a:hover, .anatomy-links a:focus-visible { border-color: var(--color-accent-red); }
 
   @media (max-width: 47.99rem) { .anatomy-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- Interactive system blueprint ------------------------------ */
+  .anatomy-bp {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.55rem;
+  }
+  .anatomy-bp-head {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .anatomy-bp-summary {
+    color: var(--color-foreground) !important;
+    font-size: 0.7rem !important;
+    line-height: 1.6 !important;
+  }
+  .anatomy-bp-env {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-accent-yellow) !important;
+    font-size: 0.52rem !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .anatomy-bp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+  .anatomy-bp-legend {
+    margin: 0 !important;
+    color: var(--color-dim) !important;
+    font-size: 0.52rem !important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .anatomy-bp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .anatomy-bp-control {
+    min-height: 2rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--color-border);
+    color: var(--color-muted);
+    background: transparent;
+    font-family: var(--font-pixel);
+    font-size: 0.44rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .anatomy-bp-control:hover,
+  .anatomy-bp-control:focus-visible {
+    border-color: var(--color-accent-yellow);
+    color: var(--color-foreground);
+  }
+  .anatomy-bp-control[aria-pressed="true"] {
+    color: var(--color-chromatic-black, #0a0a0d);
+    background: var(--color-accent-yellow);
+    border-color: var(--color-accent-yellow);
+  }
+  .anatomy-bp-control:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .anatomy-bp-flow {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 0.35rem;
+    padding: 0.6rem;
+    border: 1px solid var(--color-border);
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--color-accent-blue) 5%, transparent), transparent 55%),
+      color-mix(in srgb, var(--color-background-deep) 70%, transparent);
+    clip-path: var(--pixel-cut-sm);
+    transition:
+      gap 260ms steps(3, end),
+      padding 260ms steps(3, end);
+  }
+  .anatomy-bp-col {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.35rem;
+    transition:
+      transform 260ms steps(3, end),
+      opacity 180ms steps(2, end);
+  }
+  .anatomy-bp-col-label {
+    margin: 0 !important;
+    color: var(--color-dim) !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 0.42rem !important;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .anatomy-bp-stack {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+  }
+  .anatomy-bp-node {
+    --bp-tone: var(--color-accent-blue);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.38rem;
+    width: 100%;
+    min-height: 2.15rem;
+    padding: 0.36rem 0.42rem;
+    border: 1px solid var(--color-border);
+    color: var(--color-foreground);
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform 160ms steps(2, end),
+      border-color 160ms steps(2, end),
+      background-color 160ms steps(2, end);
+  }
+  .anatomy-bp-node[data-tone="red"] { --bp-tone: var(--color-accent-red); }
+  .anatomy-bp-node[data-tone="yellow"] { --bp-tone: var(--color-accent-yellow); }
+  .anatomy-bp-node[data-tone="blue"] { --bp-tone: var(--color-accent-blue); }
+  .anatomy-bp-node[data-tone="purple"] { --bp-tone: var(--color-accent-purple); }
+  .anatomy-bp-node:hover,
+  .anatomy-bp-node:focus-visible {
+    border-color: var(--bp-tone);
+    transform: translateY(-1px);
+  }
+  .anatomy-bp-node[aria-pressed="true"] {
+    border-color: var(--bp-tone);
+    background: color-mix(in srgb, var(--bp-tone) 16%, var(--color-surface));
+    box-shadow: 3px 3px 0 color-mix(in srgb, var(--bp-tone) 35%, transparent);
+  }
+  .anatomy-bp-node:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+  .anatomy-bp-node-dot {
+    flex: none;
+    width: 0.48rem;
+    height: 0.48rem;
+    margin-top: 0.18rem;
+    background: var(--bp-tone);
+    box-shadow: 2px 2px 0 var(--color-shadow);
+  }
+  .anatomy-bp-node-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .anatomy-bp-link {
+    display: flex;
+    flex: 0 0 1.15rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    color: var(--color-dim);
+    transition: flex-basis 260ms steps(3, end);
+  }
+  .anatomy-bp-link i {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: color-mix(in srgb, var(--color-accent-blue) 42%, transparent);
+    transition: background-color 160ms steps(2, end);
+  }
+  .anatomy-bp-link b {
+    font-family: var(--font-mono);
+    font-size: 0.36rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    opacity: 0.72;
+  }
+  .anatomy-bp-link[data-active] i {
+    background: var(--color-accent-yellow);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent-yellow) 20%, transparent);
+    animation: bp-link-flow 900ms steps(2, end) infinite;
+  }
+  .anatomy-bp-link[data-active] b {
+    color: var(--color-accent-yellow);
+    opacity: 1;
+  }
+  .anatomy-bp[data-selected] .anatomy-bp-col:not([data-active]) {
+    opacity: 0.56;
+  }
+  .anatomy-bp[data-view="exploded"] .anatomy-bp-flow {
+    gap: 1.1rem;
+    padding: 0.8rem 0.7rem;
+  }
+  .anatomy-bp[data-view="exploded"] .anatomy-bp-link {
+    flex-basis: 2rem;
+  }
+  .anatomy-bp[data-view="exploded"] .anatomy-bp-col {
+    transform: translateY(var(--bp-depth, 0rem));
+  }
+  .anatomy-bp-inspector {
+    min-height: 6.4rem;
+    padding: 0.55rem 0.65rem;
+    border: 1px dashed var(--color-border);
+    background: color-mix(in srgb, var(--color-background-deep) 62%, transparent);
+  }
+  .anatomy-bp-empty p,
+  .anatomy-bp-detail p {
+    margin: 0 0 0.3rem;
+  }
+  .anatomy-bp-empty-kicker,
+  .anatomy-bp-detail-kicker {
+    color: var(--color-accent-blue) !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 0.44rem !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .anatomy-bp-detail[hidden] {
+    display: none;
+  }
+  .anatomy-bp-detail h5 {
+    margin: 0 0 0.3rem;
+    color: var(--color-foreground);
+    font-family: var(--font-pixel);
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .anatomy-bp-foot {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .anatomy-bp-status {
+    margin: 0 !important;
+    color: var(--color-dim) !important;
+    font-size: 0.52rem !important;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .anatomy-bp-evidence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    margin: 0 !important;
+    color: var(--color-dim) !important;
+    font-size: 0.52rem !important;
+  }
+  .anatomy-bp-evidence a {
+    color: var(--color-accent-yellow);
+    text-decoration: none;
+  }
+  .anatomy-bp-evidence a:hover,
+  .anatomy-bp-evidence a:focus-visible {
+    text-decoration: underline;
+  }
+  .anatomy-bp--fallback {
+    padding: 0.6rem;
+    border: 1px dashed var(--color-border);
+  }
+  @keyframes bp-link-flow {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  html[data-motion="calm"] .anatomy-bp-flow,
+  html[data-motion="calm"] .anatomy-bp-col,
+  html[data-motion="calm"] .anatomy-bp-link,
+  html[data-motion="calm"] .anatomy-bp-node {
+    transition: none;
+  }
+  html[data-motion="calm"] .anatomy-bp-link[data-active] i {
+    animation: none;
+    opacity: 1;
+  }
+  @media (max-width: 47.99rem) {
+    .anatomy-bp-flow {
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.55rem;
+    }
+    .anatomy-bp-link {
+      flex: 0 0 0.95rem;
+    }
+    .anatomy-bp-link i {
+      width: 2px;
+      height: 0.85rem;
+    }
+    .anatomy-bp-link b {
+      display: none;
+    }
+    .anatomy-bp-node {
+      min-height: 2.5rem;
+      font-size: 0.62rem;
+    }
+    .anatomy-bp[data-view="exploded"] .anatomy-bp-flow {
+      gap: 1.05rem;
+      padding: 0.7rem 0.55rem;
+    }
+    .anatomy-bp[data-view="exploded"] .anatomy-bp-col {
+      transform: none;
+    }
+  }
 }
 
 /* ========================================================================== */

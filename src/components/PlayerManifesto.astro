@@ -22,9 +22,50 @@ const marquee = [
   "Build it clear",
   "Read it closely",
   "Leave a record",
-  "SRA 3.6",
+  "SRA 3.8",
   "Living pixel universe",
 ];
+
+/* "Under the pixels" is a description of this site's real runtime — no
+   invented process steps. Each layer names the system that is actually
+   shipping, and the path points at the source that owns it. */
+const pipeline = [
+  {
+    name: "Records",
+    mode: "Content collections",
+    tone: "blue",
+    body: "Projects, skills, certificates and captures are typed records. The page renders the archive; it does not retype it.",
+    path: "src/content.config.ts",
+  },
+  {
+    name: "Surface",
+    mode: "Astro + CSS",
+    tone: "yellow",
+    body: "Astro components draw the pixel chrome. Tailwind 4 and a custom token layer own colour, spacing and borders.",
+    path: "src/components + src/styles",
+  },
+  {
+    name: "Motion",
+    mode: "GSAP",
+    tone: "purple",
+    body: "One GSAP system drives reveals, pinning and scroll sequencing. Calm mode drops non-essential movement and keeps the record readable.",
+    path: "src/scripts/animations",
+  },
+  {
+    name: "Scene",
+    mode: "OGL / WebGL",
+    tone: "red",
+    body: "An OGL shader paints the micro-slat field behind the DOM. It boots after the intro gate and follows theme and active scene tone.",
+    path: "src/scripts/animations/background",
+  },
+  {
+    name: "Signal",
+    mode: "Mailto + clipboard",
+    tone: "yellow",
+    body: "The contact deck prepares a real mailto draft from the chosen intent, with copy fallbacks. It never claims the message was sent.",
+    path: "src/scripts/signal-conversation.ts",
+  },
+] as const;
 
 const initialTone = groups[0]?.tone ?? "blue";
 const code = (groupIndex: number, itemIndex: number): string =>
@@ -51,7 +92,7 @@ const itemCount = (group: SkillGroup): string => String(group.items.length).padS
         Intermission // Player manifesto
       </p>
       <p class="manifesto-bar-note">Between the dossier and the journey</p>
-      <p class="manifesto-bar-build">SRA 3.6 // The refined pixel experience</p>
+      <p class="manifesto-bar-build">SRA 3.8 // Pixel creative engineering</p>
     </header>
 
     <div class="manifesto-stage">
@@ -224,6 +265,50 @@ const itemCount = (group: SkillGroup): string => String(group.items.length).padS
         </p>
       </div>
     </div>
+
+    <section class="manifesto-pixels" aria-labelledby="manifesto-pixels-title">
+      <header class="manifesto-pixels__head" data-reveal>
+        <h3 id="manifesto-pixels-title" class="manifesto-pixels__title">
+          <span aria-hidden="true">▚</span>
+          Under the pixels
+        </h3>
+        <p class="manifesto-pixels__lede">
+          The page is also the work. Five layers sit between the archive and the conversation
+          — open one to inspect the real stack.
+        </p>
+      </header>
+
+      <div class="manifesto-pixels__grid">
+        {
+          pipeline.map((layer, index) => (
+            <details
+              class="pixel-layer"
+              data-tone={layer.tone}
+              name="under-the-pixels"
+              open={index === 0}
+              data-reveal
+              style={`--d:${index * 40}ms`}
+            >
+              <summary class="pixel-layer__summary">
+                <span class="pixel-layer__index" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span class="pixel-layer__name">{layer.name}</span>
+                <span class="pixel-layer__mode">{layer.mode}</span>
+                <span class="pixel-layer__mark" aria-hidden="true">
+                  <i />
+                  <i />
+                </span>
+              </summary>
+              <div class="pixel-layer__body">
+                <p>{layer.body}</p>
+                <code>{layer.path}</code>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
   </div>
 
   <div class="manifesto-marquee" aria-hidden="true">

@@ -14,6 +14,7 @@ import { initOperatingConsole } from "./operating-console";
 import { initProjectAnatomy } from "./anatomy";
 import { initStudio } from "./studio";
 import { initSurpriseArchive } from "./surprise";
+import { initArtifactTilt } from "./tilt";
 import { initSectionCinematics } from "./scroll/cinematics";
 import { initDecor } from "./scroll/decor";
 import { initHeroCinematic, initHeroCore } from "./scroll/hero";
@@ -84,6 +85,7 @@ const start = (): void => {
   attempt("manifesto operating console", initOperatingConsole);
   attempt("project anatomy", initProjectAnatomy);
   attempt("studio view", initStudio);
+  attempt("artifact tilt", initArtifactTilt);
   attempt("surprise archive", initSurpriseArchive);
   attempt("scene director", initSceneDirector);
   attempt("pixel observatory", initPixelObservatory);

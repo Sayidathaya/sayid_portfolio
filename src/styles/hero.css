@@ -574,6 +574,92 @@
     opacity: 1;
     transform: translateY(0);
   }
+  .hero-core-hotspot-copy { display: none; }
+
+  /* ---------- Core inspection console (assembled / inspect / exploded) --- */
+  .hero-core-console {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    bottom: 1.25rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    width: min(24rem, calc(100% - 2rem));
+    transform: translateX(-50%);
+    pointer-events: auto;
+  }
+  .hero-core-console-modes {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .hero-core-mode {
+    min-height: 2rem;
+    padding: 0.3rem 0.52rem;
+    border: 1px solid var(--color-border);
+    color: var(--color-muted);
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    font-family: var(--font-pixel);
+    font-size: 0.44rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .hero-core-mode:hover,
+  .hero-core-mode:focus-visible {
+    border-color: var(--color-accent-yellow);
+    color: var(--color-foreground);
+  }
+  .hero-core-mode[aria-pressed="true"] {
+    border-color: var(--color-accent-yellow);
+    color: var(--color-chromatic-black);
+    background: var(--color-accent-yellow);
+  }
+  .hero-core-console-copy {
+    max-width: 34ch;
+    margin: 0;
+    padding: 0.38rem 0.55rem;
+    border: 1px solid var(--color-border);
+    color: var(--color-muted);
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+    clip-path: var(--pixel-cut-sm);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    line-height: 1.55;
+    text-align: center;
+  }
+  .hero-core[data-core-inspect="true"] .hero-core-hotspot-tag {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .hero-core[data-core-inspect="true"] .hero-core-hotspot-block {
+    box-shadow: 4px 4px 0 var(--color-foreground);
+  }
+  .hero-core-tier--base,
+  .hero-core-tier--mid,
+  .hero-core-tier--apex {
+    transition:
+      transform 260ms steps(3, end),
+      filter 260ms steps(2, end);
+  }
+  .hero-core[data-core-exploded="true"] .hero-core-tier--base {
+    transform: translateY(0.7rem);
+  }
+  .hero-core[data-core-exploded="true"] .hero-core-tier--mid {
+    transform: translateX(-50%) translateY(-0.9rem);
+  }
+  .hero-core[data-core-exploded="true"] .hero-core-tier--apex {
+    transform: translateX(-50%) translateY(-1.8rem);
+  }
+  .hero-core[data-core-exploded="true"] .hero-core-vein {
+    opacity: 0.92;
+  }
+  html[data-motion="calm"] .hero-core-tier--base,
+  html[data-motion="calm"] .hero-core-tier--mid,
+  html[data-motion="calm"] .hero-core-tier--apex {
+    transition: none;
+  }
 
   /* ---------- Shell and top chrome -------------------------------------- */
   .hero-shell {
@@ -1683,6 +1769,44 @@
     .hero-core-hotspot--abilities { background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-accent-purple) 12%, transparent), transparent); }
     .hero-core-hotspot--archive { background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-accent-yellow) 12%, transparent), transparent); }
     .hero-core-hotspot--signal { background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-accent-blue) 12%, transparent), transparent); }
+    .hero-core-hotspot-copy {
+      grid-column: 1 / -1;
+      display: none;
+      margin-top: 0.4rem;
+      padding-top: 0.4rem;
+      border-top: 1px dashed var(--color-border);
+      color: var(--color-muted);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      line-height: 1.55;
+      white-space: normal;
+    }
+    .hero-core[data-core-inspect="true"] .hero-core-hotspot-copy {
+      display: block;
+    }
+    .hero-core[data-core-exploded="true"] .hero-core-nav {
+      gap: 1rem;
+    }
+    .hero-core[data-core-exploded="true"] .hero-core-hotspot {
+      box-shadow: 5px 5px 0 rgb(5 5 7 / 0.55);
+    }
+    .hero-core-console {
+      position: relative;
+      inset: auto;
+      left: auto;
+      bottom: auto;
+      width: 100%;
+      max-width: 32rem;
+      margin: 0.6rem auto 0;
+      padding: 0 clamp(0.75rem, 4vw, 1rem);
+      transform: none;
+    }
+    .hero-core-console-modes {
+      justify-content: center;
+    }
+    .hero-core-console-copy {
+      max-width: 100%;
+    }
 
     .ticker { order: 3; }
     .hero-grid { gap: 2rem; padding-block: 2rem 1.6rem; }

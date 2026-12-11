@@ -8,6 +8,7 @@
  * information is marked "not documented", never invented. Links to real
  * repositories / demos / detail routes only.
  */
+import { getProjectBlueprint } from "../data/project-blueprints";
 import type { PortfolioProject } from "../types/portfolio";
 
 interface Props {
@@ -19,6 +20,15 @@ const hasNotes = Boolean(project.notes?.trim());
 const hasLinks = Boolean(project.repositoryUrl || project.demoUrl);
 const hasWorld = Boolean(project.world);
 const key = `anatomy-${project.slug}`;
+const blueprint = getProjectBlueprint(project.slug);
+const blueprintComponents =
+  blueprint?.columns.flatMap((column) =>
+    column.components.map((component) => ({
+      ...component,
+      columnId: column.id,
+      columnLabel: column.label,
+    })),
+  ) ?? [];
 
 const modes = [
   { id: "surface", label: "Surface", hint: "Final result" },
@@ -81,14 +91,151 @@ const modes = [
     hidden
   >
     <h4>Blueprint — system structure</h4>
-    <p>
-      Technologies: {project.technologies.join(", ") || "not documented"}.
-      {hasWorld && project.world ? ` World art direction: ${project.world.variant} / ${project.world.tone} / ${project.world.accent}.` : ""}
-    </p>
-    <p class="anatomy-note">
-      Detailed architecture diagrams are not in source data
-      {hasNotes ? "; see Process notes and the real repository for more." : "."}
-    </p>
+
+    {
+      blueprint ? (
+        <div class="anatomy-bp" data-anatomy-bp data-view="assembled">
+          <div class="anatomy-bp-head">
+            <p class="anatomy-bp-summary">{blueprint.summary}</p>
+            <p class="anatomy-bp-env">
+              <span aria-hidden="true">▣</span>
+              {blueprint.environment}
+            </p>
+          </div>
+
+          <div class="anatomy-bp-toolbar">
+            <p class="anatomy-bp-legend">Select a component to inspect it</p>
+            <div class="anatomy-bp-controls" role="group" aria-label="Blueprint view controls">
+              <button type="button" class="anatomy-bp-control" data-bp-explode aria-pressed="false">
+                Explode
+              </button>
+              <button type="button" class="anatomy-bp-control" data-bp-reset disabled>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="anatomy-bp-flow" data-bp-flow>
+            {
+              blueprint.columns.map((column, index) => {
+                const previous = blueprint.columns[index - 1];
+                const link = previous
+                  ? blueprint.links.find(
+                      (candidate) =>
+                        candidate.from === previous.id && candidate.to === column.id,
+                    )
+                  : null;
+                return (
+                  <>
+                    {link && (
+                      <span
+                        class="anatomy-bp-link"
+                        data-bp-link={`${link.from}:${link.to}`}
+                        data-bp-link-from={link.from}
+                        data-bp-link-to={link.to}
+                        aria-hidden="true"
+                      >
+                        <i />
+                        <b>{link.label}</b>
+                      </span>
+                    )}
+                    <div
+                      class="anatomy-bp-col"
+                      data-bp-col={column.id}
+                      style={`--bp-depth:${index % 2 === 0 ? "-0.25rem" : "0.35rem"}`}
+                    >
+                      <p class="anatomy-bp-col-label">{column.label}</p>
+                      <div class="anatomy-bp-stack">
+                        {column.components.map((component) => (
+                          <button
+                            type="button"
+                            class="anatomy-bp-node"
+                            data-bp-node={component.id}
+                            data-bp-col={column.id}
+                            data-tone={component.tone}
+                            aria-pressed="false"
+                          >
+                            <span class="anatomy-bp-node-dot" aria-hidden="true" />
+                            <span class="anatomy-bp-node-label">{component.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                );
+              })
+            }
+          </div>
+
+          <div class="anatomy-bp-inspector">
+            <div class="anatomy-bp-empty" data-bp-empty>
+              <p class="anatomy-bp-empty-kicker">No component selected</p>
+              <p>
+                Choose a documented component in the diagram. Only source-backed layers are shown.
+              </p>
+            </div>
+
+            {blueprintComponents.map((component) => (
+              <div class="anatomy-bp-detail" data-bp-detail={component.id} hidden>
+                <p class="anatomy-bp-detail-kicker">
+                  {component.columnLabel} // {component.tone}
+                </p>
+                <h5>{component.label}</h5>
+                <p>{component.summary}</p>
+                <ul class="anatomy-tags" aria-label={`${component.label} technologies`}>
+                  {component.technologies.map((technology) => (
+                    <li>{technology}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div class="anatomy-bp-foot">
+            <p class="anatomy-bp-status" data-bp-status aria-live="polite">
+              Assembled view · {blueprintComponents.length} documented components.
+            </p>
+            {hasLinks && (
+              <p class="anatomy-bp-evidence">
+                Evidence:
+                {project.demoUrl && (
+                  <a href={project.demoUrl}>Live build ↗</a>
+                )}
+                {project.repositoryUrl && (
+                  <a href={project.repositoryUrl}>Repository ↗</a>
+                )}
+              </p>
+            )}
+          </div>
+          <p class="anatomy-note">
+            Blueprint drawn only from the project record and notes. Missing layers are not invented.
+          </p>
+        </div>
+      ) : (
+        <div class="anatomy-bp anatomy-bp--fallback">
+          <p class="anatomy-bp-empty-kicker">Architecture details not documented</p>
+          <p>
+            The current project record lists a technology composition but does not document
+            system layers or connections.
+          </p>
+          <ul class="anatomy-tags" aria-label="Technologies">
+            {project.technologies.map((tech) => <li>{tech}</li>)}
+          </ul>
+          <p class="anatomy-note">
+            No API, service, database, authentication or deployment topology is inferred.
+          </p>
+        </div>
+      )
+    }
+
+    {
+      hasWorld && project.world && (
+        <p class="anatomy-note">
+          World art direction: {project.world.variant} / {project.world.tone} /{" "}
+          {project.world.accent}.
+        </p>
+      )
+    }
     {project.repositoryUrl && <p class="anatomy-note">Repository: <a href={project.repositoryUrl}>{project.repositoryUrl}</a></p>}
   </div>
 
